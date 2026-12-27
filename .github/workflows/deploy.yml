@@ -31,7 +31,7 @@ jobs:
       IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/leadflow/backend:${{ github.sha }}
       ENV_FILE: deploy/${{ inputs.environment }}.env.yaml
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Runs before anything signs in to Google Cloud.
       - name: Check that this commit may be deployed

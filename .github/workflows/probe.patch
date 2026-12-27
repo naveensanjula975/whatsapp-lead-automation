@@ -101,7 +101,7 @@ index 4a6c89a..33512d6 100644
  
  # root
 diff --git a/README.md b/README.md
-index 59353bd..1dd7a3d 100644
+index 59353bd..b5fa1d9 100644
 --- a/README.md
 +++ b/README.md
 @@ -51,7 +51,7 @@ docker compose run --rm seed python -m scripts.simulate_webhook \
@@ -109,7 +109,7 @@ index 59353bd..1dd7a3d 100644
  ## Start without Docker
  
 -You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.12), Node 22 or later, Java, and Redis.
-+You need [uv](https://docs.astral.sh/uv/) (it installs Python), Node 22 or later, Java, and Redis. The Firestore rules tests need Java 25.
++You need [uv](https://docs.astral.sh/uv/) (it installs Python), Node 24.12 or later, Java, and Redis. The Firestore rules tests need Java 25.
  
  ```sh
  cp .env.example .env
@@ -590,9 +590,18 @@ index ff397bd..2bcf5cc 100644
  ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 NEXT_TELEMETRY_DISABLED=1
  COPY --from=build --chown=node:node /app/.next/standalone ./
 diff --git a/frontend/package.json b/frontend/package.json
-index 34c509c..929fbe1 100644
+index 34c509c..462da96 100644
 --- a/frontend/package.json
 +++ b/frontend/package.json
+@@ -3,7 +3,7 @@
+   "version": "0.1.0",
+   "private": true,
+   "type": "module",
+-  "engines": { "node": ">=22" },
++  "engines": { "node": ">=24.12" },
+   "scripts": {
+     "dev": "next dev",
+     "build": "next build",
 @@ -18,11 +18,11 @@
    "dependencies": {
      "@hookform/resolvers": "^5.0.0",

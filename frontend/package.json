@@ -51,7 +51,7 @@
     "jsdom": "^26.0.0",
     "openapi-typescript": "^7.6.0",
     "tailwindcss": "^4.1.0",
-    "typescript": "^5.8.0",
+    "typescript": "^7.1.2",
     "vitest": "^3.0.0"
   }
 }

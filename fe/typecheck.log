@@ -1,0 +1,12 @@
+
+> leadflow-frontend@0.1.0 typecheck
+> next typegen && tsc --noEmit
+
+
+  We detected TypeScript in your project and reconfigured your tsconfig.json file for you.
+  The following suggested values were added to your tsconfig.json. These values can be changed to fit your project's needs:
+
+  	- allowJs was set to true
+
+Generating route types...
+✓ Types generated successfully

@@ -1,0 +1,16 @@
+
+> leadflow-frontend@0.1.0 test
+> vitest run
+
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90m/home/runner/work/whatsapp-lead-automation/whatsapp-lead-automation/frontend[39m
+
+ [32m✓[39m tests/unit/workflow.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/unit/lib.test.ts [2m([22m[2m32 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m tests/unit/components.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 521[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m53 passed[39m[22m[90m (53)[39m
+[2m   Start at [22m 14:26:02
+[2m   Duration [22m 2.34s[2m (transform 377ms, setup 445ms, collect 1.56s, tests 581ms, environment 1.62s, prepare 289ms)[22m
+

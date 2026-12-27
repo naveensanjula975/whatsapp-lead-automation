@@ -1,0 +1,21 @@
+
+> leadflow-frontend@0.1.0 lint
+> eslint .
+
+
+/home/runner/work/whatsapp-lead-automation/whatsapp-lead-automation/frontend/src/app/(auth)/onboarding/page.tsx
+  56:11  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+/home/runner/work/whatsapp-lead-automation/whatsapp-lead-automation/frontend/src/app/(auth)/onboarding/page.tsx:56:11
+  54 |         label="Industry"
+  55 |         hint={
+> 56 |           watch("industry") === "healthcare"
+     |           ^^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  57 |             ? "The AI will pass every health question to a person until our privacy and compliance review is done."
+  58 |             : undefined
+  59 |         }  react-hooks/incompatible-library
+
+✖ 1 problem (0 errors, 1 warning)
+

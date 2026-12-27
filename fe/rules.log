@@ -1,0 +1,83 @@
+
+> leadflow-frontend@0.1.0 test:rules
+> firebase emulators:exec --config ../firebase.json --project demo-leadflow-rules --only firestore "vitest run --config vitest.rules.config.ts"
+
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-leadflow-rules", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.23.0.jar...
+
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator was started in standard edition.
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mvitest run --config vitest.rules.config.ts[22m
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90m/home/runner/work/whatsapp-lead-automation/whatsapp-lead-automation/frontend[39m
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write conversations
+[22m[39m[2026-12-27T14:26:38.197Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c3b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write conversations
+[22m[39m[2026-12-27T14:26:38.212Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c3c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write conversations
+[22m[39m[2026-12-27T14:26:38.220Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c3d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write messages
+[22m[39m[2026-12-27T14:26:38.324Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c3f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write messages
+[22m[39m[2026-12-27T14:26:38.333Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c40 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write messages
+[22m[39m[2026-12-27T14:26:38.341Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c41 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write conversation_notes
+[22m[39m[2026-12-27T14:26:38.452Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c43 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write conversation_notes
+[22m[39m[2026-12-27T14:26:38.461Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c44 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write conversation_notes
+[22m[39m[2026-12-27T14:26:38.469Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c45 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write leads
+[22m[39m[2026-12-27T14:26:38.558Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c47 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write leads
+[22m[39m[2026-12-27T14:26:38.569Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c48 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2mlive collections[2m > [22m[2ma member cannot write leads
+[22m[39m[2026-12-27T14:26:38.578Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c49 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L39
+
+[90mstderr[2m | tests/rules/firestore.test.ts[2m > [22m[2meverything else[2m > [22m[2mnobody can read or grant memberships
+[22m[39m[2026-12-27T14:26:39.350Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x43795c5c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L39
+
+ [32m✓[39m tests/rules/firestore.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 4779[2mms[22m[39m
+   [33m[2m✓[22m[39m live collections[2m > [22ma member can read conversations, and nobody else can [33m 1085[2mms[22m[39m
+   [33m[2m✓[22m[39m live collections[2m > [22ma member can read messages, and nobody else can [33m 346[2mms[22m[39m
+   [33m[2m✓[22m[39m live collections[2m > [22ma member can read conversation_notes, and nobody else can [33m 310[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m19 passed[39m[22m[90m (19)[39m
+[2m   Start at [22m 14:26:34
+[2m   Duration [22m 5.27s[2m (transform 37ms, setup 0ms, collect 165ms, tests 4.78s, environment 0ms, prepare 77ms)[22m
+
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator

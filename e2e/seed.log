@@ -1,0 +1,81 @@
+ Container whatsapp-lead-automation-emulators-1 Running 
+ Container whatsapp-lead-automation-redis-1 Running 
+ Image whatsapp-lead-automation-emulators Building 
+ Image whatsapp-lead-automation-seed Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.18kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 723B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.15-slim
+#3 DONE 0.2s
+
+#4 [internal] load metadata for ghcr.io/astral-sh/uv:0.9
+#4 DONE 0.5s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 129B done
+#5 DONE 0.0s
+
+#6 FROM ghcr.io/astral-sh/uv:0.9@sha256:538e0b39736e7feae937a65983e49d2ab75e1559d35041f9878b7b7e51de91e4
+#6 resolve ghcr.io/astral-sh/uv:0.9@sha256:538e0b39736e7feae937a65983e49d2ab75e1559d35041f9878b7b7e51de91e4 0.0s done
+#6 DONE 0.0s
+
+#7 [stage-0 1/8] FROM docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+#7 resolve docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a 0.0s done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 4.41kB done
+#8 DONE 0.0s
+
+#9 [stage-0 7/8] COPY scripts ./scripts
+#9 CACHED
+
+#10 [stage-0 3/8] WORKDIR /app
+#10 CACHED
+
+#11 [stage-0 4/8] COPY pyproject.toml uv.lock* ./
+#11 CACHED
+
+#12 [stage-0 5/8] RUN if [ -f uv.lock ]; then uv sync --locked --no-dev; else uv sync --no-dev; fi
+#12 CACHED
+
+#13 [stage-0 2/8] COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /bin/uv
+#13 CACHED
+
+#14 [stage-0 6/8] COPY app ./app
+#14 CACHED
+
+#15 [stage-0 8/8] RUN useradd --system --uid 10001 leadflow
+#15 CACHED
+
+#16 exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:a0754cfcb321565a9f257dd97222c049c73ac22bb746ad3da0548f77c190af38 done
+#16 exporting config sha256:f69c963141a2ca9574687d6f5f54377661ae5f7f0b98a5bb565eb2af6b5dee02 done
+#16 exporting attestation manifest sha256:03d06e56183fe3889313248b4fe35563835636bdab80932be8ec6f3b28c3e571 done
+#16 exporting manifest list sha256:34eeb4336c0fd6e12f30dacdafd6c6303cd71e32101ea5b8fecf3d62c690ea31 done
+#16 naming to docker.io/library/whatsapp-lead-automation-seed:latest done
+#16 unpacking to docker.io/library/whatsapp-lead-automation-seed:latest done
+#16 DONE 0.1s
+
+#17 resolving provenance for metadata file
+#17 DONE 0.0s
+ Image whatsapp-lead-automation-seed Built 
+ Container whatsapp-lead-automation-emulators-1 Waiting 
+ Container whatsapp-lead-automation-redis-1 Waiting 
+ Container whatsapp-lead-automation-redis-1 Healthy 
+ Container whatsapp-lead-automation-emulators-1 Healthy 
+ Container whatsapp-lead-automation-seed-run-a199b15fa8e3 Creating 
+ Container whatsapp-lead-automation-seed-run-a199b15fa8e3 Created 
+Seeded the demo business. Every record is synthetic.
+Sign in with any of these, using the password 'demo-password':
+  owner@demo.example (owner)
+  manager@demo.example (manager)
+  sales@demo.example (sales_agent)
+  support@demo.example (support_agent)
+  admin@demo.example (platform admin)

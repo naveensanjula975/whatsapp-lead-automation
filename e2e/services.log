@@ -1,0 +1,303 @@
+redis-1      | 1:C 27 Dec 2026 14:26:32.129 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+frontend-1   | ▲ Next.js 16.5.3
+redis-1      | 1:C 27 Dec 2026 14:26:32.129 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+redis-1      | 1:C 27 Dec 2026 14:26:32.129 * Redis version=7.4.12, bits=64, commit=00000000, modified=0, pid=1, just started
+redis-1      | 1:C 27 Dec 2026 14:26:32.129 * Configuration loaded
+frontend-1   | - Local:         http://localhost:3000
+frontend-1   | - Network:       http://0.0.0.0:3000
+emulators-1  | ⬢  emulators: firebase-tools will drop support for Java version < 21 soon in firebase-tools@15. Please install a JDK at version 21 or above to get a compatible runtime.
+frontend-1   | ✓ Ready in 0ms
+emulators-1  | i  emulators: Starting emulators: auth, firestore, storage
+emulators-1  | i  emulators: Detected demo project ID "demo-leadflow", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+emulators-1  | i  firestore: Firestore Emulator logging to firestore-debug.log
+emulators-1  | ✔  firestore: Firestore Emulator UI websocket is running on 9150.
+emulators-1  | 
+beat-1       | celery beat v5.7.0 (collider) is starting.
+frontend-1   | ✓ Running next.config took 1.4ms
+worker-1     |  
+beat-1       | __    -    ... __   -        _
+worker-1     |  -------------- celery@d0352ac4bf5c v5.7.0 (collider)
+worker-1     | --- ***** ----- 
+worker-1     | -- ******* ---- Linux-7.0.0-1024-azure-x86_64-with-glibc2.41 2026-12-27 14:26:46
+beat-1       | LocalTime -> 2026-12-27 14:26:45
+api-1        | INFO:     Started server process [1]
+beat-1       | Configuration ->
+emulators-1  | ┌─────────────────────────────────────────────────────────────┐
+api-1        | INFO:     Waiting for application startup.
+beat-1       |     . broker -> redis://:**@redis:6379/0
+emulators-1  | │ ✔  All emulators ready! It is now safe to connect your app. │
+emulators-1  | │ i  View Emulator UI at http://127.0.0.1:4000/               │
+emulators-1  | └─────────────────────────────────────────────────────────────┘
+emulators-1  | 
+api-1        | INFO:     Application startup complete.
+emulators-1  | ┌────────────────┬──────────────┬─────────────────────────────────┐
+beat-1       |     . loader -> celery.loaders.app.AppLoader
+api-1        | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+emulators-1  | │ Emulator       │ Host:Port    │ View in Emulator UI             │
+api-1        | INFO:     127.0.0.1:43470 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+worker-1     | - *** --- * --- 
+emulators-1  | ├────────────────┼──────────────┼─────────────────────────────────┤
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 650.5, "request_id": "759826f06fe8aa59b9984d16", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:26:48.712192Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:43472 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 6.9, "request_id": "0756a2e33d2f5ce5e54c601b", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:26:53.969616Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:60064 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 5.4, "request_id": "42788a9ac5d37c7926471eeb", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:26:59.233060Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:60074 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 10.9, "request_id": "d8a9d914f38441a8c990bfba", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:27:04.491615Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:52228 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 4.2, "request_id": "c80913ee793dfaaf5c6f5c6e", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:27:09.739944Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:52232 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 7.8, "request_id": "674dc3a879151c6f25bb205d", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:27:15.075515Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:44602 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 3.6, "request_id": "bfc6511b9697d5498456c3cf", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:27:20.319814Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:44612 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 3.5, "request_id": "fabbc017b1f86b15f086f9d9", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:27:25.564780Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:55970 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 3.9, "request_id": "911c52ed27f83d024bf133ea", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:27:30.863746Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:55978 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 8.7, "request_id": "e11c5b02601acaae75ec83b0", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:27:36.161178Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:40288 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 6.6, "request_id": "f77bc3b00e2434541a3344d0", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:27:41.432465Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:40290 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 3.9, "request_id": "6fc7743de652c1494573f2dc", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:27:46.678462Z", "message": "request"}
+beat-1       |     . scheduler -> celery.beat.PersistentScheduler
+emulators-1  | │ Authentication │ 0.0.0.0:9099 │ http://127.0.0.1:4000/auth      │
+beat-1       |     . db -> /tmp/celerybeat-schedule
+emulators-1  | ├────────────────┼──────────────┼─────────────────────────────────┤
+worker-1     | - ** ---------- [config]
+emulators-1  | │ Firestore      │ 0.0.0.0:8080 │ http://127.0.0.1:4000/firestore │
+emulators-1  | ├────────────────┼──────────────┼─────────────────────────────────┤
+emulators-1  | │ Storage        │ 0.0.0.0:9199 │ http://127.0.0.1:4000/storage   │
+emulators-1  | └────────────────┴──────────────┴─────────────────────────────────┘
+emulators-1  |   Emulator Hub host: 127.0.0.1 port: 4400
+emulators-1  |   Other reserved ports: 4500, 9150
+emulators-1  | 
+emulators-1  | Issues? Report them at https://github.com/firebase/firebase-tools/issues and attach the *-debug.log files.
+emulators-1  |  
+emulators-1  | ⚠  emulators: firebase-tools will drop support for Java version < 21 soon in firebase-tools@15. Please install a JDK at version 21 or above to get a compatible runtime.
+api-1        | INFO:     127.0.0.1:50586 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 6.5, "request_id": "a9f35349e1ceff175751a2f5", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:27:51.922189Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:58862 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 3.5, "request_id": "e3d14265700a1024eccaafa5", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:27:57.160128Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:58878 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 4.6, "request_id": "ef7b6fd31b39be224dc514aa", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:02.437635Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:51990 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 6.7, "request_id": "1e860cfbe858cfd4ba4c18ac", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:07.723451Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "OPTIONS /api/v1/auth/session HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/auth/session", "status": 200, "duration_ms": 0.5, "request_id": "693dde01a84ed694df7bba65", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.316741Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "GET /api/v1/auth/session HTTP/1.1" 200 OK
+beat-1       |     . logfile -> [stderr]@%INFO
+api-1        | {"method": "GET", "path": "/api/v1/auth/session", "status": 200, "duration_ms": 47.2, "request_id": "0aad2fce0f2d4fd2f99c4653", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.366096Z", "message": "request"}
+beat-1       |     . maxinterval -> 5.00 minutes (300s)
+api-1        | INFO:     172.18.0.1:53520 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a/integrations HTTP/1.1" 200 OK
+worker-1     | - ** ---------- .> app:         leadflow:0x7fe3d1059a90
+worker-1     | - ** ---------- .> transport:   redis://:**@redis:6379/0
+worker-1     | - ** ---------- .> results:     disabled://
+worker-1     | - *** --- * --- .> concurrency: 4 (prefork)
+worker-1     | -- ******* ---- .> task events: OFF (enable -E to monitor tasks in this worker)
+worker-1     | --- ***** ----- 
+worker-1     |  -------------- [queues]
+worker-1     |                 .> celery           exchange=celery(direct) key=celery
+worker-1     |                 
+worker-1     | 
+worker-1     | [tasks]
+worker-1     |   . leadflow.run
+worker-1     | 
+worker-1     | Connected to redis://:**@redis:6379/0
+worker-1     | mingle: searching for neighbors
+worker-1     | mingle: all alone
+worker-1     | celery@d0352ac4bf5c ready.
+worker-1     | Task leadflow.run[3a7028d5-00b0-43fd-9201-f02841c4798e] received
+worker-1     | Task leadflow.run[3b8688c8-daa5-49e3-b6e3-c197fd037d75] received
+worker-1     | Task leadflow.run[143eeac0-bb18-4829-9b94-d55001786d25] received
+worker-1     | Task leadflow.run[faf63a67-8d67-42c1-9aea-259bc63306d4] received
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/integrations", "status": 200, "duration_ms": 0.6, "request_id": "1e0a7bf7c68d72d0460718ad", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.562011Z", "message": "request"}
+beat-1       | 
+beat-1       | beat: Starting...
+beat-1       | Scheduler: Sending due task due-followups (leadflow.run)
+redis-1      | 1:M 27 Dec 2026 14:26:32.130 * monotonic clock: POSIX clock_gettime
+redis-1      | 1:M 27 Dec 2026 14:26:32.131 * Running mode=standalone, port=6379.
+redis-1      | 1:M 27 Dec 2026 14:26:32.131 * Server initialized
+redis-1      | 1:M 27 Dec 2026 14:26:32.131 * Ready to accept connections tcp
+api-1        | INFO:     172.18.0.1:53524 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a/products?limit=1 HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/products", "status": 200, "duration_ms": 0.4, "request_id": "5e8380c45fe12c151a3b81bf", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.563260Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53532 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a/knowledge HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/knowledge", "status": 200, "duration_ms": 0.7, "request_id": "14176963e4f9d95f1d9ef4d6", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.564503Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53536 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a", "status": 200, "duration_ms": 0.4, "request_id": "641d91b225305e3617718b39", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.574054Z", "message": "request"}
+worker-1     | Task leadflow.run[3a7028d5-00b0-43fd-9201-f02841c4798e] succeeded in 0.07403991399999654s: None
+worker-1     | Task leadflow.run[f84a9a42-25af-4138-8abc-088d64a4f5ca] received
+api-1        | INFO:     172.18.0.1:53524 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/knowledge HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/knowledge", "status": 200, "duration_ms": 60.0, "request_id": "38ed3cead605241bc311b13b", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.634552Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53532 - "GET /api/v1/businesses/eb4c7a471b992828a432815a HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a", "status": 200, "duration_ms": 58.9, "request_id": "ed9e2e58e6e7acf591d0f59a", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.640421Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/integrations HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/integrations", "status": 200, "duration_ms": 77.8, "request_id": "6f52c3cf40e88999d774d9b9", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.642873Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53538 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/products?limit=1 HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/products", "status": 200, "duration_ms": 78.2, "request_id": "b4a8cd692d2e2f7d656cf76c", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.656082Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53538 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a/analytics?start=2026-12-21&end=2026-12-27 HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/analytics", "status": 200, "duration_ms": 0.5, "request_id": "e44f0bd11d395dcb16c42ce9", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.670509Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/analytics?start=2026-12-21&end=2026-12-27 HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/analytics", "status": 200, "duration_ms": 47.3, "request_id": "4431b0835f3b85874970bc99", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:08.720712Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "GET /api/v1/auth/session HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/auth/session", "status": 200, "duration_ms": 39.7, "request_id": "f5ff2f7e4a2d01b2710eee34", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:09.378028Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53554 - "POST /api/v1/webhooks/whatsapp HTTP/1.1" 200 OK
+api-1        | {"method": "POST", "path": "/api/v1/webhooks/whatsapp", "status": 200, "duration_ms": 77.7, "request_id": "202b3ad4c4206e03e4451cd2", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:09.423486Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "GET /api/v1/businesses/eb4c7a471b992828a432815a HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a", "status": 200, "duration_ms": 40.1, "request_id": "bd3e9356811e85d4c270a2cc", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:09.511928Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53564 - "GET /api/v1/plans HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/plans", "status": 200, "duration_ms": 2.2, "request_id": "16bc7b104e4847b34504bd6b", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:10.222029Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a/members HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/members", "status": 200, "duration_ms": 0.6, "request_id": "bff224beb67c7e4ff3e3b300", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:10.466698Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53538 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/followups HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/followups", "status": 200, "duration_ms": 0.4, "request_id": "cc6166a1cc3433b4ff09abb5", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:10.468836Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a/customers/54edc10253a111ac3cb997be HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/customers/54edc10253a111ac3cb997be", "status": 200, "duration_ms": 0.9, "request_id": "b0c5f5a21e88019e3f368f75", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:10.473739Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53524 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/read HTTP/1.1" 200 OK
+worker-1     | Task leadflow.run[f84a9a42-25af-4138-8abc-088d64a4f5ca] succeeded in 0.07794006599999648s: None
+worker-1     | Task leadflow.run[c56308e2-5a0b-4c27-957c-92eb3e5f98f1] received
+worker-1     | Task leadflow.run[faf63a67-8d67-42c1-9aea-259bc63306d4] succeeded in 0.093917719999979s: None
+worker-1     | Task leadflow.run[4c033b27-7511-485f-acbd-b6066f26a4d3] received
+worker-1     | Task leadflow.run[3b8688c8-daa5-49e3-b6e3-c197fd037d75] succeeded in 0.1086344859999997s: None
+worker-1     | Task leadflow.run[3ad0f62e-74dc-4986-b4bd-941729e2c229] received
+worker-1     | Task leadflow.run[c56308e2-5a0b-4c27-957c-92eb3e5f98f1] succeeded in 0.05540656299999114s: None
+worker-1     | Task leadflow.run[4ed13591-dd8a-4f73-8ed2-42925342b189] received
+worker-1     | Task leadflow.run[143eeac0-bb18-4829-9b94-d55001786d25] succeeded in 0.15901467800000546s: None
+worker-1     | Task leadflow.run[1bdae0e9-c8ae-4146-a30b-46c72888c3c2] received
+worker-1     | Task leadflow.run[1bdae0e9-c8ae-4146-a30b-46c72888c3c2] succeeded in 0.01870704300000625s: None
+worker-1     | Task leadflow.run[4ed13591-dd8a-4f73-8ed2-42925342b189] succeeded in 0.026027209999995193s: None
+worker-1     | Task leadflow.run[ad76b3b7-b584-442d-9ffd-c6a9be02edad] received
+worker-1     | Task leadflow.run[303cba66-b0f2-43a4-b858-aed7bb16cdc6] received
+worker-1     | Task leadflow.run[4c033b27-7511-485f-acbd-b6066f26a4d3] succeeded in 0.1129274469999757s: None
+worker-1     | Task leadflow.run[64c440ca-3e83-4b36-90ca-4ffe54140460] received
+worker-1     | Task leadflow.run[3ad0f62e-74dc-4986-b4bd-941729e2c229] succeeded in 0.10377742399998624s: None
+worker-1     | Task leadflow.run[5daed24e-5ca2-4c1e-9431-ece191b782c1] received
+worker-1     | Task leadflow.run[64c440ca-3e83-4b36-90ca-4ffe54140460] succeeded in 0.027128169999997453s: None
+worker-1     | Task leadflow.run[877a09cc-0678-4f64-a7ad-d9bfcf1046e1] received
+worker-1     | Task leadflow.run[ad76b3b7-b584-442d-9ffd-c6a9be02edad] succeeded in 0.08764679100002581s: None
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/read", "status": 200, "duration_ms": 0.3, "request_id": "ed4120a686ca014cbba8a034", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:10.475980Z", "message": "request"}
+worker-1     | Task leadflow.run[303cba66-b0f2-43a4-b858-aed7bb16cdc6] succeeded in 0.08684784599998352s: None
+worker-1     | Task leadflow.run[c73b91cd-3c0f-4328-8433-17011e53d9b1] received
+worker-1     | Task leadflow.run[8c619414-18b5-4351-aa94-41e271ec1999] received
+api-1        | INFO:     172.18.0.1:53538 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/customers/54edc10253a111ac3cb997be HTTP/1.1" 200 OK
+worker-1     | Task leadflow.run[5daed24e-5ca2-4c1e-9431-ece191b782c1] succeeded in 0.08319628599997486s: None
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/customers/54edc10253a111ac3cb997be", "status": 200, "duration_ms": 52.5, "request_id": "cea9a6ab178104c360cb0f83", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:10.543708Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53532 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/members HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/members", "status": 200, "duration_ms": 80.3, "request_id": "4a729f5f4dfe07721ef32c14", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:10.549980Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53536 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/followups HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/followups", "status": 200, "duration_ms": 74.5, "request_id": "a40498871201ef91f01a8fed", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:10.550698Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "POST /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/read HTTP/1.1" 204 No Content
+api-1        | {"method": "POST", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/read", "status": 204, "duration_ms": 103.6, "request_id": "e9ecb53677f2300a3c8df314", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:10.592148Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "GET /api/v1/businesses/eb4c7a471b992828a432815a HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a", "status": 200, "duration_ms": 26.9, "request_id": "421142358d486da32142ebb9", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:10.628238Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23 HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23", "status": 200, "duration_ms": 0.4, "request_id": "2dacaff9a9e10eda60dd7fe1", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:11.704435Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53536 - "PATCH /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23 HTTP/1.1" 200 OK
+api-1        | {"method": "PATCH", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23", "status": 200, "duration_ms": 96.6, "request_id": "851b8c445cb7c00afc5dbbdd", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:11.802621Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53536 - "GET /api/v1/businesses/eb4c7a471b992828a432815a HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a", "status": 200, "duration_ms": 32.6, "request_id": "5d52aac780eead37729e643d", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:11.875785Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53538 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/followups HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/followups", "status": 200, "duration_ms": 29.4, "request_id": "e702a4218ec4635d67b2ff9d", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:11.881765Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53532 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/customers/54edc10253a111ac3cb997be HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/customers/54edc10253a111ac3cb997be", "status": 200, "duration_ms": 33.7, "request_id": "b18d2af6b685a946e8e4c5d4", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:11.883955Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/members HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/members", "status": 200, "duration_ms": 39.5, "request_id": "590bf3ff13e31df955a67e7d", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:11.885329Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/messages HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/messages", "status": 200, "duration_ms": 0.6, "request_id": "0f55967e5607c4ab1fe9fa09", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:11.959340Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53532 - "POST /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/messages HTTP/1.1" 202 Accepted
+worker-1     | Task leadflow.run[adc65fbd-93e5-4f2d-9deb-fd166465184a] received
+worker-1     | Task leadflow.run[877a09cc-0678-4f64-a7ad-d9bfcf1046e1] succeeded in 0.07269513600002142s: None
+api-1        | {"method": "POST", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/messages", "status": 202, "duration_ms": 119.6, "request_id": "1e63385c1ae03eaa09f64915", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:12.084205Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53536 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/followups HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/followups", "status": 200, "duration_ms": 42.1, "request_id": "2be92e4d2adafe31d49623a0", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:12.176910Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53554 - "POST /api/v1/webhooks/whatsapp HTTP/1.1" 200 OK
+api-1        | {"method": "POST", "path": "/api/v1/webhooks/whatsapp", "status": 200, "duration_ms": 39.1, "request_id": "44bf2bdd527210e39b611659", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:12.190578Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53532 - "GET /api/v1/businesses/eb4c7a471b992828a432815a HTTP/1.1" 200 OK
+worker-1     | Task leadflow.run[c5711644-e48a-4c3e-b8dc-d0e2a20eca79] received
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a", "status": 200, "duration_ms": 68.4, "request_id": "9d628b16e1d6bb62e3bb007e", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:12.191420Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53538 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/customers/54edc10253a111ac3cb997be HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/customers/54edc10253a111ac3cb997be", "status": 200, "duration_ms": 56.3, "request_id": "268aad9e673cf28d2e8eb744", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:12.192453Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/members HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/members", "status": 200, "duration_ms": 72.3, "request_id": "8ff7ca82e0d068fde1a9cff3", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:12.208107Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "POST /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/read HTTP/1.1" 204 No Content
+api-1        | {"method": "POST", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/read", "status": 204, "duration_ms": 56.5, "request_id": "c1948bab3e581de967f1497c", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:12.415161Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53520 - "GET /api/v1/businesses/eb4c7a471b992828a432815a HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a", "status": 200, "duration_ms": 58.9, "request_id": "327f35a927c516ec2de9be33", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:12.482802Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53538 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/members HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/members", "status": 200, "duration_ms": 54.3, "request_id": "6b646bc9e612cec977795a29", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:12.486679Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53532 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/customers/54edc10253a111ac3cb997be HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/customers/54edc10253a111ac3cb997be", "status": 200, "duration_ms": 56.6, "request_id": "e63f36ccfbaa88e7fc495c3e", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:12.489298Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53536 - "GET /api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/followups HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a/conversations/58c220f521349184fd98a488a8606c23/followups", "status": 200, "duration_ms": 60.0, "request_id": "3675736a060011df335d011d", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:12.494896Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:52034 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 3.2, "request_id": "5d86d979403ae0d4202d1a14", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:13.040695Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:53572 - "GET /api/v1/plans HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/plans", "status": 200, "duration_ms": 1.0, "request_id": "ffa854641bc2def0875fb061", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:14.743169Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:59692 - "GET /api/v1/auth/session HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/auth/session", "status": 200, "duration_ms": 16.7, "request_id": "53ccf1010b7f158f3654a355", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:17.532231Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:59696 - "OPTIONS /api/v1/auth/session HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/auth/session", "status": 200, "duration_ms": 2.7, "request_id": "2dd2718a179d3e00e9d2878e", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:18.187626Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:59696 - "GET /api/v1/auth/session HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/auth/session", "status": 200, "duration_ms": 41.6, "request_id": "6e34d3db2ff48bd704a96afb", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:18.232492Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:59696 - "OPTIONS /api/v1/businesses/eb4c7a471b992828a432815a HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/businesses/eb4c7a471b992828a432815a", "status": 200, "duration_ms": 0.5, "request_id": "906144c736fa85d7870ef527", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:18.336554Z", "message": "request"}
+worker-1     | Task leadflow.run[c73b91cd-3c0f-4328-8433-17011e53d9b1] succeeded in 0.0589313830000151s: None
+worker-1     | Task leadflow.run[3a137bb9-2e7a-462c-82c6-7a773c0ac037] received
+worker-1     | Task leadflow.run[74b0b8fc-fdd8-4b96-a6fa-d989a904c87f] received
+worker-1     | Task leadflow.run[9c0762a3-35e1-47f3-b7c1-6c132da0c437] received
+worker-1     | Task leadflow.run[8c619414-18b5-4351-aa94-41e271ec1999] succeeded in 0.07082088300001033s: None
+worker-1     | Task leadflow.run[50d4aca7-283a-4986-a771-93b62bf166a7] received
+worker-1     | Task leadflow.run[adc65fbd-93e5-4f2d-9deb-fd166465184a] succeeded in 0.04559667800000966s: None
+worker-1     | Task leadflow.run[492f6334-ff54-4147-b978-bc68fdf8f475] received
+worker-1     | Task leadflow.run[c5711644-e48a-4c3e-b8dc-d0e2a20eca79] succeeded in 0.04512560899999585s: None
+worker-1     | Task leadflow.run[927cd3b9-405d-4d44-bc59-fb0c77bf641f] received
+worker-1     | Task leadflow.run[3a137bb9-2e7a-462c-82c6-7a773c0ac037] succeeded in 0.04571181100001809s: None
+worker-1     | Task leadflow.run[74b0b8fc-fdd8-4b96-a6fa-d989a904c87f] succeeded in 0.07017346599999996s: None
+worker-1     | Task leadflow.run[9c0762a3-35e1-47f3-b7c1-6c132da0c437] succeeded in 0.07144117699999697s: None
+worker-1     | Task leadflow.run[50d4aca7-283a-4986-a771-93b62bf166a7] succeeded in 0.07044027599999936s: None
+worker-1     | Task leadflow.run[492f6334-ff54-4147-b978-bc68fdf8f475] succeeded in 0.07496846399999413s: None
+worker-1     | Task leadflow.run[927cd3b9-405d-4d44-bc59-fb0c77bf641f] succeeded in 0.05599635999999464s: None
+worker-1     | Task leadflow.run[9ccbd0cc-5a1a-4912-923a-ae4542df055f] received
+worker-1     | Task leadflow.run[14b6b110-b04c-49fb-a078-94449e854dc6] received
+api-1        | INFO:     172.18.0.1:59708 - "GET /api/v1/businesses/eb4c7a471b992828a432815a HTTP/1.1" 200 OK
+worker-1     | Task leadflow.run[380b99d8-1157-41b0-8506-0cf783ad7c83] received
+worker-1     | Task leadflow.run[86ad8be7-9fa7-48c4-b145-3fff5ff4d16f] received
+api-1        | {"method": "GET", "path": "/api/v1/businesses/eb4c7a471b992828a432815a", "status": 200, "duration_ms": 18.0, "request_id": "30868faf9394fb7cb50a8790", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:18.355800Z", "message": "request"}
+api-1        | INFO:     127.0.0.1:37270 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+worker-1     | Task leadflow.run[9ccbd0cc-5a1a-4912-923a-ae4542df055f] succeeded in 0.4047031949999962s: None
+api-1        | {"method": "GET", "path": "/api/v1/health/ready", "status": 200, "duration_ms": 3.6, "request_id": "928f1322e92184b0b20b537e", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:18.378581Z", "message": "request"}
+worker-1     | Task leadflow.run[86ad8be7-9fa7-48c4-b145-3fff5ff4d16f] succeeded in 0.31756690899999285s: None
+api-1        | INFO:     172.18.0.1:59718 - "OPTIONS /api/v1/auth/session HTTP/1.1" 200 OK
+worker-1     | Task leadflow.run[380b99d8-1157-41b0-8506-0cf783ad7c83] succeeded in 0.3757481240000118s: None
+api-1        | {"method": "OPTIONS", "path": "/api/v1/auth/session", "status": 200, "duration_ms": 0.5, "request_id": "656473cece4d96f6010c480a", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:18.829085Z", "message": "request"}
+worker-1     | Task leadflow.run[11f83987-30dd-473b-8e9a-6a9b39e805f3] received
+api-1        | INFO:     172.18.0.1:59718 - "GET /api/v1/auth/session HTTP/1.1" 200 OK
+worker-1     | Task leadflow.run[14b6b110-b04c-49fb-a078-94449e854dc6] succeeded in 0.49270225600000117s: None
+api-1        | {"method": "GET", "path": "/api/v1/auth/session", "status": 200, "duration_ms": 23.6, "request_id": "320ed3e19df74c6e6c3fd58b", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:18.854099Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:59718 - "OPTIONS /api/v1/admin/overview HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/admin/overview", "status": 200, "duration_ms": 0.4, "request_id": "e9fe161c0e21b628e656577a", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:18.913882Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:59722 - "OPTIONS /api/v1/admin/health HTTP/1.1" 200 OK
+api-1        | {"method": "OPTIONS", "path": "/api/v1/admin/health", "status": 200, "duration_ms": 0.2, "request_id": "632efc1fc028c384ac85029f", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:18.914378Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:59726 - "GET /api/v1/admin/health HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/admin/health", "status": 200, "duration_ms": 21.7, "request_id": "e611cdb70af7f4d8cefacfa2", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:18.939372Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:59718 - "GET /api/v1/admin/overview HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/admin/overview", "status": 200, "duration_ms": 52.9, "request_id": "98236a092bf5c318816a5c82", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:18.967899Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:59718 - "GET /api/v1/auth/session HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/auth/session", "status": 200, "duration_ms": 12.1, "request_id": "915b28a360ebab25c6af4544", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:19.205168Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:59726 - "GET /api/v1/admin/health HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/admin/health", "status": 200, "duration_ms": 31.7, "request_id": "90c9b7266d679f05bc0eafc8", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:19.265157Z", "message": "request"}
+api-1        | INFO:     172.18.0.1:59718 - "GET /api/v1/admin/overview HTTP/1.1" 200 OK
+api-1        | {"method": "GET", "path": "/api/v1/admin/overview", "status": 200, "duration_ms": 59.2, "request_id": "c2186c6aed90897c4bda8ace", "level": "info", "severity": "INFO", "logger": "http", "timestamp": "2026-12-27T14:28:19.293048Z", "message": "request"}
+worker-1     | Task leadflow.run[8698eaaf-782c-4b0c-ac78-af7b28e2eb48] received
+worker-1     | Task leadflow.run[02084b34-e546-4feb-8cab-e93a5c849f62] received
+worker-1     | Task leadflow.run[11f83987-30dd-473b-8e9a-6a9b39e805f3] succeeded in 0.2356302919999962s: None
+worker-1     | Task leadflow.run[8698eaaf-782c-4b0c-ac78-af7b28e2eb48] succeeded in 0.026205569000012474s: None
+worker-1     | Task leadflow.run[02084b34-e546-4feb-8cab-e93a5c849f62] succeeded in 0.07986063300000978s: None
+worker-1     | Task leadflow.run[fad8f0d5-4ea0-4025-9b3b-4f94f010125b] received
+worker-1     | Task leadflow.run[acb6bc97-cf03-4b9f-8dc9-0bcbb851f19d] received
+worker-1     | Task leadflow.run[045fa34f-d074-4e4c-9003-5e217a3086f9] received
+worker-1     | Task leadflow.run[fad8f0d5-4ea0-4025-9b3b-4f94f010125b] succeeded in 0.1371585770000081s: None
+worker-1     | Task leadflow.run[a506b889-1d34-4ed4-9a90-72f1ecc76bc8] received
+worker-1     | Task leadflow.run[acb6bc97-cf03-4b9f-8dc9-0bcbb851f19d] succeeded in 0.1445643619999828s: None
+worker-1     | Task leadflow.run[a506b889-1d34-4ed4-9a90-72f1ecc76bc8] succeeded in 0.14749580600002332s: None
+worker-1     | Task leadflow.run[045fa34f-d074-4e4c-9003-5e217a3086f9] succeeded in 0.07127294399998618s: None

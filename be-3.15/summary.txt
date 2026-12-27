@@ -1,0 +1,6 @@
+lock ok
+sync ok
+ruff ok
+mypy ok
+pytest ok
+audit ok

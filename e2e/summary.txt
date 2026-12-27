@@ -1,0 +1,5 @@
+up ok
+seed ok
+install ok
+browsers ok
+e2e ok

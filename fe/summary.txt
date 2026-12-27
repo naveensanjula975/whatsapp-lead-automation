@@ -1,0 +1,9 @@
+install ok
+ci ok
+lint ok
+typecheck ok
+test ok
+audit ok
+build ok
+rules ok
+ci_npm10 ok

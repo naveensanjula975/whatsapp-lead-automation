@@ -1,0 +1,74 @@
+
+> leadflow-frontend@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 38ms
+⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 10.1s
+  Running TypeScript ...
+  Finished TypeScript in 7.3s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/41) ...
+  Generating static pages using 3 workers (10/41) 
+  Generating static pages using 3 workers (20/41) 
+  Generating static pages using 3 workers (30/41) 
+✓ Generating static pages using 3 workers (41/41) in 535ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /admin
+├ ƒ /admin/analytics
+├ ƒ /admin/businesses
+├ ƒ /admin/failed-tasks
+├ ƒ /admin/health
+├ ƒ /admin/logs
+├ ƒ /admin/subscriptions
+├ ƒ /admin/users
+├ ƒ /app
+├ ƒ /app/ai-settings
+├ ƒ /app/analytics
+├ ƒ /app/automations
+├ ƒ /app/automations/[id]
+├ ƒ /app/billing
+├ ƒ /app/campaigns
+├ ƒ /app/conversations
+├ ƒ /app/customers
+├ ƒ /app/integrations
+├ ƒ /app/knowledge
+├ ƒ /app/leads
+├ ƒ /app/notifications
+├ ƒ /app/orders
+├ ƒ /app/products
+├ ƒ /app/profile
+├ ƒ /app/settings
+├ ƒ /app/team
+├ ƒ /app/templates
+├ ƒ /features
+├ ƒ /forgot-password
+├ ○ /icon.svg
+├ ƒ /invite
+├ ƒ /login
+├ ƒ /onboarding
+├ ƒ /pricing
+├ ƒ /privacy
+├ ƒ /register
+├ ○ /robots.txt
+├ ƒ /terms
+└ ƒ /verify-email
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

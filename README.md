@@ -2,7 +2,7 @@
 
 LeadFlow AI turns WhatsApp messages from advertisements into tracked leads. It answers customers from a business's own products and policies, hands over to staff when it should, and reports what each campaign brought in. One installation serves many businesses.
 
-> **Status:** the code is written for a first version, but has not been run or tested yet. It is not ready for customers. See [docs/PROGRESS.md](docs/PROGRESS.md) for the current state and the [launch checklist](docs/OPERATIONS.md#before-launch) for what is missing.
+> **Status:** the code is written for a first version, but has not been run or tested yet. It is not ready for customers.
 
 ## Features
 
@@ -91,23 +91,7 @@ The first runs create `backend/uv.lock` and `frontend/package-lock.json`. Commit
 | `CREDENTIAL_ENCRYPTION_KEYS` | Encrypts each business's access tokens |
 | `NEXT_PUBLIC_*` | Public frontend settings |
 
-Never commit `.env`. Staging and production refuse to start with development secrets or addresses ([full list](docs/DEPLOYMENT.md#2-configure-github)).
-
-## Documentation
-
-| Document | For |
-|---|---|
-| [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/adr/) | How it works and why |
-| [Database](docs/DATABASE.md) | Collections, indexes, retention |
-| [API](docs/API.md) | Endpoints, permissions, errors |
-| [Meta setup](docs/META_SETUP.md) | WhatsApp numbers, webhooks, ads |
-| [Firebase setup](docs/FIREBASE_SETUP.md) | Emulators and real projects |
-| [AI configuration](docs/AI_CONFIGURATION.md) | Providers, safety, cost |
-| [Security](docs/SECURITY.md) | Controls, key rotation and the security checklist |
-| [Testing](docs/TESTING.md) | Commands and coverage |
-| [Deployment](docs/DEPLOYMENT.md) | Cloud Run, Vercel, backup and recovery |
-| [Operations](docs/OPERATIONS.md) | Monitoring, incidents, routine work and the launch checklist |
-| [Plan](docs/DEVELOPMENT_PLAN.md) and [progress](docs/PROGRESS.md) | What is done and what is next |
+Never commit `.env`. Staging and production refuse to start with development secrets or addresses.
 
 ## Troubleshooting
 
@@ -119,5 +103,3 @@ Never commit `.env`. Staging and production refuse to start with development sec
 | Messages stay on "Queued" | The worker is not running |
 | `CORS_ORIGINS` cannot be parsed | Keep the single quotes around the JSON value in `.env` |
 | The frontend build cannot fetch fonts | It downloads them from Google Fonts and needs internet access |
-
-More: [Meta](docs/META_SETUP.md#troubleshooting), [Firebase](docs/FIREBASE_SETUP.md#troubleshooting), [AI](docs/AI_CONFIGURATION.md#troubleshooting), [deployment](docs/DEPLOYMENT.md#troubleshooting).

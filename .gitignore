@@ -34,3 +34,6 @@ emulator-data/
 # OS / editors
 .DS_Store
 .idea/
+
+# Documentation is kept on this computer only
+/docs/

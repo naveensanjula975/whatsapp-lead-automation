@@ -1,0 +1,118 @@
+name: CI probe (temporary)
+
+# Throwaway. Generates lockfiles and tries each dependency upgrade. Runs on this scratch branch only.
+on:
+  push:
+    branches: [scratch/ci-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: be-current, python: "3.12", openai: "<3" }
+          - { name: be-openai3, python: "3.12", openai: "<4" }
+          - { name: be-openai3-py315, python: "3.15", openai: "<4" }
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "${{ matrix.python }}", enable-cache: false }
+      - name: Try everything
+        run: |
+          out="$RUNNER_TEMP/out/${{ matrix.name }}"; mkdir -p "$out"
+          step() { n="$1"; shift; if "$@" > "$out/$n.log" 2>&1; then r=ok; else r=FAIL; fi; echo "$n $r" | tee -a "$out/summary.txt"; }
+          sed -i 's/openai>=2,<3/openai>=2,${{ matrix.openai }}/' pyproject.toml
+          step lock uv lock
+          step sync uv sync --locked
+          step mypy uv run mypy app
+          step pytest uv run pytest -q
+          step audit uv run pip-audit
+          cp uv.lock pyproject.toml "$out/" || true
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.name }}", path: "${{ runner.temp }}/out" }
+
+  frontend:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: fe-current, node: 22, set: "" }
+          - { name: fe-lucide, node: 22, set: "dependencies.lucide-react=^1.96.0" }
+          - { name: fe-firebase, node: 22, set: "dependencies.firebase=^13.5.1" }
+          - { name: fe-xyflow, node: 22, set: "dependencies.@xyflow/react=^13.1.0" }
+          - { name: fe-eslint, node: 22, set: "devDependencies.eslint=^10.17.0" }
+          - { name: fe-tools, node: 22, set: "devDependencies.firebase-tools=^16.0.1" }
+          - { name: fe-node26, node: 26, set: "" }
+          - { name: fe-all, node: 22, set: "dependencies.lucide-react=^1.96.0 dependencies.firebase=^13.5.1 dependencies.@xyflow/react=^13.1.0 devDependencies.eslint=^10.17.0 devDependencies.firebase-tools=^16.0.1" }
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ matrix.node }}" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Try everything
+        env:
+          SET: ${{ matrix.set }}
+        run: |
+          out="$RUNNER_TEMP/out/${{ matrix.name }}"; mkdir -p "$out"
+          step() { n="$1"; shift; if "$@" > "$out/$n.log" 2>&1; then r=ok; else r=FAIL; fi; echo "$n $r" | tee -a "$out/summary.txt"; }
+          for s in $SET; do npm pkg set "$s"; done
+          step install npm install
+          step ci npm ci
+          step lint npm run lint
+          step typecheck npm run typecheck
+          step test npm test
+          step audit npm audit --omit=dev --audit-level=high
+          step build npm run build
+          step rules npm run test:rules
+          npm ls --depth=0 > "$out/versions.txt" 2>&1 || true
+          cp package.json package-lock.json "$out/" || true
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.name }}", path: "${{ runner.temp }}/out" }
+
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: img-backend-py315, dir: backend, file: Dockerfile, from: "python:3.12-slim", to: "python:3.15-slim" }
+          - { name: img-frontend-node26, dir: frontend, file: Dockerfile, from: "node:22-alpine", to: "node:26-alpine" }
+          - { name: img-emulators-node26, dir: firebase, file: emulators.Dockerfile, from: "node:22-bookworm-slim", to: "node:26-bookworm-slim" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          out="$RUNNER_TEMP/out/${{ matrix.name }}"; mkdir -p "$out"
+          sed -i 's#${{ matrix.from }}#${{ matrix.to }}#' "${{ matrix.dir }}/${{ matrix.file }}"
+          if docker build -f "${{ matrix.dir }}/${{ matrix.file }}" "${{ matrix.dir }}" > "$out/build.log" 2>&1; then r=ok; else r=FAIL; fi
+          echo "image $r" | tee "$out/summary.txt"
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.name }}", path: "${{ runner.temp }}/out" }
+
+  # The only job that may write, and it writes only to a second throwaway branch.
+  collect:
+    needs: [backend, frontend, images]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: "${{ runner.temp }}/results", merge-multiple: true }
+      - run: |
+          git checkout --orphan scratch/ci-results
+          git rm -rfq .
+          cp -r "$RUNNER_TEMP/results/." .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Probe results (temporary)"
+          git push --force origin scratch/ci-results

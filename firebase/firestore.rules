@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// Browsers may only read, and only the collections that need real-time updates.
+// Every write, and every other read, goes through the backend, whose service account
+// bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function membership(businessId) {
+      return get(/databases/$(database)/documents/memberships/$(businessId + '_' + request.auth.uid)).data;
+    }
+
+    function isMember(businessId) {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && membership(businessId).active == true
+        && get(/databases/$(database)/documents/businesses/$(businessId)).data.status == 'active';
+    }
+
+    match /businesses/{businessId} {
+      match /conversations/{id} {
+        allow read: if isMember(businessId);
+      }
+      match /messages/{id} {
+        allow read: if isMember(businessId);
+      }
+      match /conversation_notes/{id} {
+        allow read: if isMember(businessId);
+      }
+      match /leads/{id} {
+        allow read: if isMember(businessId);
+      }
+      match /notifications/{id} {
+        allow read: if isMember(businessId)
+          && resource.data.recipient in ['team', request.auth.uid];
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

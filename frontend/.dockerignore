@@ -1,0 +1,9 @@
+.env*
+.next
+node_modules
+tests
+playwright-report
+test-results
+coverage
+vitest*.config.ts
+playwright.config.ts

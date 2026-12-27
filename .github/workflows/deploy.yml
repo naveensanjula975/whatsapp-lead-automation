@@ -1,0 +1,81 @@
+name: Deploy backend
+
+# Started by a person only. Add required reviewers to the `staging` and `production` GitHub
+# environments, so that a second person approves. docs/DEPLOYMENT.md lists the variables each needs.
+# The frontend deploys through Vercel's own Git integration.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        required: true
+        type: choice
+        options: [staging, production]
+
+permissions:
+  contents: read
+  id-token: write # Signs in to Google Cloud without a stored key.
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      PROJECT: ${{ vars.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION }}
+      SERVICE_ACCOUNT: ${{ vars.RUNTIME_SERVICE_ACCOUNT }}
+      IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/leadflow/backend:${{ github.sha }}
+      ENV_FILE: deploy/${{ inputs.environment }}.env.yaml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Build and push the image
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build --tag "$IMAGE" backend
+          docker push "$IMAGE"
+
+      # Rules and indexes go first, because new code may rely on a new index.
+      - name: Deploy Firestore rules and indexes
+        run: npx --yes firebase-tools@14 deploy --project "$PROJECT" --only firestore,storage --non-interactive
+
+      - name: Deploy the API
+        run: |
+          gcloud run deploy leadflow-api --image "$IMAGE" --project "$PROJECT" --region "$REGION" \
+            --service-account "$SERVICE_ACCOUNT" --env-vars-file "$ENV_FILE" \
+            --set-secrets "$SECRETS" --network "$NETWORK" --subnet "$SUBNET" \
+            --allow-unauthenticated --min-instances 1 --memory 1Gi
+        env:
+          SECRETS: ${{ vars.CLOUD_RUN_SECRETS }}
+          NETWORK: ${{ vars.VPC_NETWORK }}
+          SUBNET: ${{ vars.VPC_SUBNET }}
+
+      # Worker pools run containers that do not serve HTTP. Check these flags against the current
+      # `gcloud run worker-pools deploy --help` before the first use: they have not been tested.
+      - name: Deploy the worker and the scheduler
+        run: |
+          deploy() {
+            gcloud run worker-pools deploy "$1" --image "$IMAGE" --project "$PROJECT" --region "$REGION" \
+              --service-account "$SERVICE_ACCOUNT" --env-vars-file "$ENV_FILE" --set-secrets "$SECRETS" \
+              --network "$NETWORK" --subnet "$SUBNET" --memory 1Gi --instances "$2" --command celery --args="$3"
+          }
+          deploy leadflow-worker 1 "-A,app.worker.celery_app,worker,--loglevel=info,--concurrency=4"
+          # Never more than one: a second Beat would schedule everything twice.
+          deploy leadflow-beat 1 "-A,app.worker.celery_app,beat,--loglevel=info,--schedule=/tmp/celerybeat-schedule"
+        env:
+          SECRETS: ${{ vars.CLOUD_RUN_SECRETS }}
+          NETWORK: ${{ vars.VPC_NETWORK }}
+          SUBNET: ${{ vars.VPC_SUBNET }}
+
+      - name: Check that the API is ready
+        run: |
+          url="$(gcloud run services describe leadflow-api --project "$PROJECT" --region "$REGION" --format 'value(status.url)')"
+          curl --fail --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors "$url/api/v1/health/ready"

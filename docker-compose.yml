@@ -1,0 +1,86 @@
+# The whole product on one machine, with simulated WhatsApp and AI. For development only.
+#   docker compose up --build
+#   docker compose run --rm seed
+
+x-backend: &backend
+  build: ./backend
+  env_file:
+    - path: .env
+      required: false
+  environment: &backend-environment
+    ENVIRONMENT: development
+    REDIS_URL: redis://redis:6379/0
+    FIREBASE_PROJECT_ID: demo-leadflow
+    FIRESTORE_EMULATOR_HOST: emulators:8080
+    FIREBASE_AUTH_EMULATOR_HOST: emulators:9099
+    STORAGE_EMULATOR_HOST: http://emulators:9199
+  depends_on:
+    redis: { condition: service_healthy }
+    emulators: { condition: service_healthy }
+
+services:
+  redis:
+    image: redis:7-alpine
+    # Refuse writes when memory is full. Evicting keys would drop queued tasks.
+    command: redis-server --maxmemory-policy noeviction
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      retries: 10
+
+  emulators:
+    build:
+      context: ./firebase
+      dockerfile: emulators.Dockerfile
+    volumes:
+      - ./firebase.json:/srv/firebase.json:ro
+      - ./firebase:/srv/firebase:ro
+    # Bound to this computer, because the emulators let anyone read and write everything.
+    ports: ["127.0.0.1:4000:4000", "127.0.0.1:8080:8080", "127.0.0.1:9099:9099", "127.0.0.1:9199:9199"]
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "Promise.all([8080,9099].map(p=>fetch('http://127.0.0.1:'+p))).then(()=>process.exit(0),()=>process.exit(1))"
+      interval: 5s
+      retries: 30
+      start_period: 20s
+
+  api:
+    <<: *backend
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready')"]
+      interval: 5s
+      retries: 20
+      start_period: 10s
+
+  worker:
+    <<: *backend
+    command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=4
+
+  # Exactly one. A second Beat would schedule everything twice.
+  beat:
+    <<: *backend
+    command: celery -A app.worker.celery_app beat --loglevel=info --schedule=/tmp/celerybeat-schedule
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+        NEXT_PUBLIC_FIREBASE_API_KEY: demo-key
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo-leadflow.firebaseapp.com
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-leadflow
+        NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: demo-leadflow.appspot.com
+        NEXT_PUBLIC_FIREBASE_APP_ID: demo-app
+        NEXT_PUBLIC_USE_FIREBASE_EMULATORS: "true"
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  seed:
+    <<: *backend
+    profiles: [seed]
+    command: python -m scripts.seed

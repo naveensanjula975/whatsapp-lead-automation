@@ -1,0 +1,70 @@
+[project]
+name = "leadflow-backend"
+version = "0.1.0"
+description = "LeadFlow AI backend: WhatsApp automation and lead management"
+requires-python = ">=3.12"
+dependencies = [
+  "anthropic>=0.80",
+  "beautifulsoup4>=4.12",
+  "celery>=5.4,<6",
+  "cryptography>=44",
+  "fastapi>=0.115",
+  "firebase-admin>=6.6",
+  "google-cloud-firestore>=2.19",
+  "httpx>=0.27,<1",
+  "openai>=2,<3",
+  "pydantic[email]>=2.10,<3",
+  "pydantic-settings>=2.7,<3",
+  "pypdf>=5",
+  "python-multipart>=0.0.20",
+  "redis>=5.2",
+  "sentry-sdk>=2.20",
+  "structlog>=25",
+  "tzdata>=2025.1",
+  "uvicorn[standard]>=0.34",
+]
+
+[dependency-groups]
+dev = [
+  "mypy>=1.14",
+  "pip-audit>=2.8",
+  "pytest>=8.3",
+  "pytest-cov>=6",
+  "ruff>=0.9",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+markers = ["emulator: needs the Firebase Emulator Suite"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "C4", "SIM", "RET", "PTH", "DTZ"]
+ignore = ["B008"] # FastAPI's Depends() in argument defaults
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = ["firebase_admin.*", "google.*", "celery.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false

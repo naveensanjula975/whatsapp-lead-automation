@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Colour has one job here: to show who is in control of a conversation.
+ *   --ai     teal      the AI is answering
+ *   --person marigold  a person is answering, or is needed
+ * Do not use either as decoration.
+ */
+:root {
+  --background: #f2f5f6;
+  --surface: #ffffff;
+  --foreground: #15242b;
+  --muted: #e6ecee;
+  --muted-foreground: #52646c;
+  --border: #d3dcdf;
+  --control-border: #7d8f97;
+  --primary: #0b5c6e;
+  --primary-hover: #084755;
+  --primary-foreground: #ffffff;
+  --ai: #0b5c6e;
+  --ai-soft: #dcecef;
+  --person: #f0ad1f;
+  --person-ink: #6d4700;
+  --person-soft: #fdf0d2;
+  --danger: #b3282d;
+  --danger-soft: #fbe6e6;
+  --success: #006c10;
+  --success-soft: #e0f3e2;
+  --ring: #0b5c6e;
+
+  /* Chart values: a palette validated for colour-vision deficiency. Keep the order. */
+  --chart-surface: #ffffff;
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-grid: #e7e7e7;
+  --chart-axis: #666666;
+}
+
+.dark {
+  --background: #0f1a1f;
+  --surface: #17242a;
+  --foreground: #e8eff1;
+  --muted: #223239;
+  --muted-foreground: #a3b4bb;
+  --border: #2d3f47;
+  --control-border: #708790;
+  --primary: #5bb8cb;
+  --primary-hover: #7fcbda;
+  --primary-foreground: #06232a;
+  --ai: #5bb8cb;
+  --ai-soft: #17404a;
+  --person: #f0ad1f;
+  --person-ink: #ffd98a;
+  --person-soft: #46360f;
+  --danger: #ff8f91;
+  --danger-soft: #4a2224;
+  --success: #53c556;
+  --success-soft: #173a1c;
+  --ring: #7fcbda;
+
+  --chart-surface: #191919;
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-grid: #303030;
+  --chart-axis: #9c9c9c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-control: var(--control-border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-person: var(--person);
+  --color-person-ink: var(--person-ink);
+  --color-person-soft: var(--person-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-ring: var(--ring);
+  --color-chart-surface: var(--chart-surface);
+  --font-sans: var(--font-anek), var(--font-anek-tamil), var(--font-sinhala), system-ui, sans-serif;
+  --font-display: var(--font-stick), var(--font-anek), sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

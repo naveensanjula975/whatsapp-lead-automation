@@ -9,6 +9,8 @@ from app.platform.store import DocumentExists, DocumentStore, Filter, Transactio
 
 COLLECTION = "scheduled_tasks"
 LEASE = timedelta(minutes=5)
+# A Firestore TTL policy on `expires_at` then removes finished tasks. Pending ones never expire.
+KEEP_FINISHED = timedelta(days=30)
 
 type TaskStatus = Literal["pending", "running", "done", "skipped", "cancelled", "failed"]
 
@@ -76,8 +78,10 @@ class FollowupScheduler:
         return self._store.run_transaction(take)
 
     def finish(self, task_id: str, status: TaskStatus, outcome: str) -> None:
+        now = self._now()
         self._store.update(
-            doc_path(COLLECTION, task_id), {"status": status, "outcome": outcome, "updated_at": self._now()}
+            doc_path(COLLECTION, task_id),
+            {"status": status, "outcome": outcome, "updated_at": now, "expires_at": now + KEEP_FINISHED},
         )
 
     def cancel_for_conversation(

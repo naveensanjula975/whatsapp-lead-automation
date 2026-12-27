@@ -27,6 +27,8 @@ Base path: `/api/v1`. In development, interactive documentation is at `http://lo
 | 503 | `temporarily_unavailable` |
 | 500 | `internal_error` |
 
+A 503 means that Firestore, Firebase Auth, the queue or a provider did not answer. Try again after a short wait, with the same `idempotency_key` if you were sending a message.
+
 **Rate limits.** 300 requests per minute per user, with lower limits for costly actions: 5 exports, 10 invitation acceptances, 10 website imports, 10 connections, and 20 uploads, suggestions or summaries.
 
 ## Account
@@ -99,10 +101,13 @@ Campaign fields such as `spend_minor` and `return_on_ad_spend` are `null` when M
 | `POST /webhooks/whatsapp` | Events, authenticated by `X-Hub-Signature-256` |
 | `GET /health/live` | The process is running |
 | `GET /health/ready` | Redis and Firestore are reachable; 503 otherwise |
+| `GET /health/background` | A worker and the scheduler ran in the last five minutes; 503 otherwise |
 
 ## Platform administration
 
 These need the `super_admin` claim, and give no access to customers, messages or leads: `GET /admin/overview`, `health`, `businesses`, `users`, `logs`, `dead-letters`; `PATCH /admin/businesses/{id}`, `/admin/businesses/{id}/subscription`, `/admin/users/{uid}`.
+
+`POST /admin/webhooks/retry` queues up to 200 failed webhooks again and returns `{ "retried": 12 }`. It is recorded in the platform audit log.
 
 ## Generated types
 

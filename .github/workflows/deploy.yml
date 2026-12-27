@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # Looks up the CI result.
   id-token: write # Signs in to Google Cloud without a stored key.
 
 concurrency:
@@ -31,6 +32,24 @@ jobs:
       ENV_FILE: deploy/${{ inputs.environment }}.env.yaml
     steps:
       - uses: actions/checkout@v4
+
+      # Runs before anything signs in to Google Cloud.
+      - name: Check that this commit may be deployed
+        run: |
+          if [ "$TARGET" = production ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Production deploys only from main"; exit 1
+          fi
+          if [ ! -f "$ENV_FILE" ]; then
+            echo "::error::$ENV_FILE is missing. Copy deploy/env.example.yaml"; exit 1
+          fi
+          passed="$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId --jq length)"
+          if [ "$passed" != 1 ]; then
+            echo "::error::CI has not passed for $GITHUB_SHA"; exit 1
+          fi
+        env:
+          TARGET: ${{ inputs.environment }}
+          GH_TOKEN: ${{ github.token }}
+
       - uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
@@ -75,7 +94,11 @@ jobs:
           NETWORK: ${{ vars.VPC_NETWORK }}
           SUBNET: ${{ vars.VPC_SUBNET }}
 
-      - name: Check that the API is ready
+      # On a first deployment the second check also proves that the worker and Beat started. Later,
+      # the previous version's heartbeat can satisfy it for up to five minutes.
+      - name: Check that the API and background work are healthy
         run: |
           url="$(gcloud run services describe leadflow-api --project "$PROJECT" --region "$REGION" --format 'value(status.url)')"
-          curl --fail --silent --show-error --retry 10 --retry-delay 5 --retry-all-errors "$url/api/v1/health/ready"
+          for check in ready background; do
+            curl --fail --silent --show-error --retry 24 --retry-delay 10 --retry-all-errors "$url/api/v1/health/$check"
+          done

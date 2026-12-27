@@ -55,7 +55,7 @@ After the person has signed up, run this from `backend/` with your own Google cr
 ENVIRONMENT=staging FIREBASE_PROJECT_ID=YOUR_PROJECT … uv run python -m scripts.grant_admin person@example.com
 ```
 
-`…` stands for the other settings that a deployed environment requires: `META_APP_SECRET`, `META_WEBHOOK_VERIFY_TOKEN` and `CREDENTIAL_ENCRYPTION_KEYS`. For production, set `ENVIRONMENT=production` and the live providers with their keys as well. The script asks for confirmation and names the project. Make sure that no emulator variable is set.
+`…` stands for the other settings that a deployed environment requires: `META_APP_SECRET`, `META_WEBHOOK_VERIFY_TOKEN`, `CREDENTIAL_ENCRYPTION_KEYS`, `REDIS_URL`, `FRONTEND_URL` and `CORS_ORIGINS`. The script does not connect to Redis. For production, set `ENVIRONMENT=production`, `VECTOR_BACKEND=firestore` and the live providers with their keys as well. The script asks for confirmation and names the project. Make sure that no emulator variable is set.
 
 ## Troubleshooting
 

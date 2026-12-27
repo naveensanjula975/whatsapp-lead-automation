@@ -62,7 +62,7 @@ warn_unused_ignores = true
 no_implicit_optional = true
 
 [[tool.mypy.overrides]]
-module = ["firebase_admin.*", "google.*", "celery.*"]
+module = ["firebase_admin.*", "google.*", "celery.*", "kombu.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

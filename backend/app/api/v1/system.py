@@ -21,6 +21,7 @@ from app.modules.admin import (
 from app.modules.audit import PlatformAuditEntry
 from app.modules.billing.service import Subscription
 from app.modules.identity.models import User
+from app.platform.cache import HEARTBEAT_KEY
 from app.platform.repository import ListPage
 
 log = get_logger("system")
@@ -74,6 +75,27 @@ def ready(c: Services, response: Response) -> Health:
     if not all(checks.values()):
         response.status_code = 503
     return Health(status="ok" if all(checks.values()) else "unavailable", checks=checks)
+
+
+@health.get("/background")
+def background(c: Services, response: Response) -> Health:
+    """For uptime monitors: fails when no worker or no scheduler has run for five minutes."""
+    running = c.adapters.cache.get(HEARTBEAT_KEY) is not None
+    if not running:
+        response.status_code = 503
+    return Health(status="ok" if running else "unavailable", checks={"background_work": running})
+
+
+class Retried(BaseModel):
+    retried: int
+
+
+@admin.post("/webhooks/retry")
+def retry_webhooks(user: SuperAdmin, c: Services) -> Retried:
+    """Queue failed webhooks again, up to 200 at a time."""
+    retried = c.intake.retry_dead()
+    c.audit.record_platform(user.uid, "webhooks.retried", "webhook_events", {"count": retried})
+    return Retried(retried=retried)
 
 
 @admin.get("/overview")

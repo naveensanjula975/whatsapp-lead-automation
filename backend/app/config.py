@@ -76,6 +76,15 @@ class Settings(BaseSettings):
                 problems.append("CREDENTIAL_ENCRYPTION_KEYS is required")
             if "*" in self.cors_origins:
                 problems.append("CORS_ORIGINS must not contain *")
+            # Defaults that would start without complaint and then fail for users.
+            if not self.frontend_url.startswith("https://"):
+                problems.append("FRONTEND_URL must start with https://")
+            if not all(origin.startswith("https://") for origin in self.cors_origins if origin != "*"):
+                problems.append("CORS_ORIGINS must start with https://")
+            if "//localhost" in self.redis_url:
+                problems.append("REDIS_URL is the development value")
+            if self.environment == "production" and self.vector_backend == "bruteforce":
+                problems.append("VECTOR_BACKEND must be firestore in production")
             if self.environment == "production" and "mock" in (
                 self.whatsapp_provider,
                 self.ai_provider,

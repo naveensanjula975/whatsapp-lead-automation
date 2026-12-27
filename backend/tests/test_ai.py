@@ -5,9 +5,10 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from app.core.errors import InvalidInput, RetryableError
+from app.core.errors import InvalidInput, ProviderRejected, RetryableError
 from app.core.util import stable_id
 from app.modules.ai.guardrails import ungrounded
+from app.modules.ai.live_providers import provider_error
 from app.modules.ai.provider import detect_language
 from app.modules.ai.schema import AIReply, strict_schema
 from app.modules.catalog import ProductInput
@@ -202,6 +203,14 @@ def test_cached_answer_is_dropped_when_a_price_changes(world):
     world.receive("How much is the linen shirt?", sender="94770000003")
     assert len(world.model.requests) == 2
     assert "LKR 5,500.00" in world.outgoing(business.id)[-1].text
+
+
+@pytest.mark.parametrize(
+    ("status", "retried"),
+    [(408, True), (429, True), (500, True), (529, True), (400, False), (401, False), (404, False)],
+)
+def test_provider_errors_are_retried_only_when_temporary(status, retried):
+    assert isinstance(provider_error("openai", status), RetryableError if retried else ProviderRejected)
 
 
 @pytest.mark.parametrize(

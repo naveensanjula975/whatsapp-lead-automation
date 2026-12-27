@@ -2,7 +2,7 @@
 
 LeadFlow AI turns WhatsApp messages from advertisements into tracked leads. It answers customers from a business's own products and policies, hands over to staff when it should, and reports what each campaign brought in. One installation serves many businesses.
 
-> **Status:** the code is complete for a first version, but has not been run or tested yet. See [docs/PROGRESS.md](docs/PROGRESS.md) before you rely on it.
+> **Status:** the code is written for a first version, but has not been run or tested yet. It is not ready for customers. See [docs/PROGRESS.md](docs/PROGRESS.md) for the current state and the [launch checklist](docs/OPERATIONS.md#before-launch) for what is missing.
 
 ## Features
 
@@ -91,7 +91,7 @@ The first runs create `backend/uv.lock` and `frontend/package-lock.json`. Commit
 | `CREDENTIAL_ENCRYPTION_KEYS` | Encrypts each business's access tokens |
 | `NEXT_PUBLIC_*` | Public frontend settings |
 
-Never commit `.env`. Staging and production refuse to start with development secrets.
+Never commit `.env`. Staging and production refuse to start with development secrets or addresses ([full list](docs/DEPLOYMENT.md#2-configure-github)).
 
 ## Documentation
 
@@ -103,9 +103,10 @@ Never commit `.env`. Staging and production refuse to start with development sec
 | [Meta setup](docs/META_SETUP.md) | WhatsApp numbers, webhooks, ads |
 | [Firebase setup](docs/FIREBASE_SETUP.md) | Emulators and real projects |
 | [AI configuration](docs/AI_CONFIGURATION.md) | Providers, safety, cost |
-| [Security](docs/SECURITY.md) | Controls and the launch checklist |
+| [Security](docs/SECURITY.md) | Controls, key rotation and the security checklist |
 | [Testing](docs/TESTING.md) | Commands and coverage |
 | [Deployment](docs/DEPLOYMENT.md) | Cloud Run, Vercel, backup and recovery |
+| [Operations](docs/OPERATIONS.md) | Monitoring, incidents, routine work and the launch checklist |
 | [Plan](docs/DEVELOPMENT_PLAN.md) and [progress](docs/PROGRESS.md) | What is done and what is next |
 
 ## Troubleshooting

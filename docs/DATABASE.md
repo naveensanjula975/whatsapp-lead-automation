@@ -22,8 +22,8 @@ Conventions:
 | `phone_number_routes`, `page_routes` | Meta id | Which business receives this number's or page's webhooks |
 | `integration_secrets` | `{business}_{name}` | Encrypted tokens |
 | `webhook_events` | hash of the Meta event id | Raw event, status, `expires_at` |
-| `scheduled_tasks` | generated | Follow-ups and their state |
-| `dead_letters` | generated | Failed task name, error type and ids only |
+| `scheduled_tasks` | hash of the automation step | Follow-ups and their state. `expires_at` is set when one finishes |
+| `dead_letters` | generated | Failed task name, error type, ids only, and `expires_at` |
 | `platform_audit_logs` | generated | Administrator actions |
 
 ### Under `businesses/{business_id}/`
@@ -97,7 +97,7 @@ Lists return `items` and `next_cursor`. The cursor encodes the last document id,
 
 ## Indexes
 
-[`firebase/firestore.indexes.json`](../firebase/firestore.indexes.json) holds every composite index, the vector index, the TTL policy and the index exemptions for long text. Deploy them with:
+[`firebase/firestore.indexes.json`](../firebase/firestore.indexes.json) holds every composite index, the vector index, the TTL policies and the index exemptions for long text. Deploy them with:
 
 ```sh
 npx firebase-tools@14 deploy --only firestore --project YOUR_PROJECT
@@ -109,14 +109,18 @@ A new filter and sort combination needs a new index. The emulator does not enfor
 
 | Data | Kept |
 |---|---|
-| Webhook events | 7 days, then removed by Firestore TTL. Removal can lag expiry by about a day |
-| Invitations | Unusable after 7 days |
+| Webhook events | 7 days |
+| Invitations | 7 days. The API refuses them from that moment, even before they are removed |
+| Follow-ups | Until they are sent, skipped or cancelled, then 30 days |
+| Failed tasks | 90 days |
 | Customers, leads, conversations | Until the business deletes the customer |
 | Orders | Kept for the business's records. Personal data is removed when the customer is deleted |
 | Products | Soft deletion with `active: false`, so old orders stay readable |
 | Audit logs, analytics | Kept. They hold ids and counts, not message text |
 | Backups | According to the backup schedule in [DEPLOYMENT.md](DEPLOYMENT.md) |
 
-Deleting a customer removes their profile, contact references, leads, activities, conversations, messages, notes, AI runs, follow-ups, appointments, cart and files. It can be repeated safely if it is interrupted.
+The first four are removed by Firestore TTL policies on `expires_at`, which are deployed with the indexes. Removal can lag expiry by about a day. The emulator does not remove anything.
+
+Deleting a customer removes their profile, contact references, leads, activities, conversations, messages, notes, AI runs, follow-ups, appointments, cart and files. It can be repeated safely if it is interrupted. It does not search raw webhook events, which can hold the customer's last messages until they expire, or backups.
 
 There is no automatic deletion of old conversations, because the right period depends on each business and its law. Decide on one before launch. Deleting a whole business is also a manual operation for now.

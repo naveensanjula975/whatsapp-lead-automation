@@ -9,6 +9,9 @@ from app.core.errors import RateLimited
 from app.core.logging import get_logger
 
 log = get_logger("cache")
+# Written by the worker each minute. It disappears when background work stops.
+HEARTBEAT_KEY = "heartbeat:background"
+HEARTBEAT_SECONDS = 300
 
 
 class Cache(Protocol):

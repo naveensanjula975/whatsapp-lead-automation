@@ -1,7 +1,7 @@
 """Background task handlers. They know nothing about Celery, so tests can call them directly."""
 
 from collections.abc import Callable
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from typing import Any
 
 from app.container import Container
@@ -9,9 +9,11 @@ from app.core.errors import NotFound
 from app.core.logging import get_logger
 from app.core.util import new_id
 from app.modules.messaging.webhooks import StatusUpdate
+from app.platform.cache import HEARTBEAT_KEY, HEARTBEAT_SECONDS
 from app.platform.queue import DomainEvent
 
 log = get_logger("worker")
+KEEP_DEAD_LETTERS = timedelta(days=90)
 
 type Payload = dict[str, Any]
 type Handler = Callable[[Container, Payload], object]
@@ -28,6 +30,8 @@ def _simulate_statuses(c: Container, p: Payload) -> None:
 
 
 def _run_due_followups(c: Container, _: Payload) -> None:
+    # Beat queues this every minute, so a fresh heartbeat proves that Beat and a worker both run.
+    c.adapters.cache.set(HEARTBEAT_KEY, c.clock().isoformat(), HEARTBEAT_SECONDS)
     for task in c.scheduler.due():
         c.adapters.queue.enqueue("followups.run", {"task_id": task.id})
 
@@ -69,13 +73,14 @@ def run_task(container: Container, name: str, payload: Payload) -> None:
 def dead_letter(container: Container, name: str, payload: Payload, error: Exception) -> None:
     """Record a task that will not be retried, then run its fallback."""
     entry_id = new_id()
+    now = container.clock()
     # Only ids are kept. Domain events can carry other data.
     reference = {k: v for k, v in payload.items() if k.endswith("_id") and isinstance(v, str)}
     container.adapters.store.set(
         f"dead_letters/{entry_id}",
         {
             "id": entry_id, "task": name, "reference": reference, "error": type(error).__name__,
-            "created_at": datetime.now(UTC),
+            "created_at": now, "expires_at": now + KEEP_DEAD_LETTERS,
         },
     )
     log.error("task_dead_lettered", task=name, error=type(error).__name__, dead_letter_id=entry_id)

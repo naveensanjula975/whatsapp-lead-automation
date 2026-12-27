@@ -3,8 +3,9 @@
 from typing import Any
 
 from firebase_admin import auth
+from firebase_admin.exceptions import FirebaseError
 
-from app.core.errors import Unauthenticated
+from app.core.errors import RetryableError, Unauthenticated
 from app.modules.identity.models import Principal
 
 
@@ -23,6 +24,9 @@ class FirebaseAuth:
             auth.UserNotFoundError,
         ) as exc:
             raise Unauthenticated("Sign in again to continue") from exc
+        except FirebaseError as exc:
+            # Firebase itself failed, which says nothing about the token. Do not sign people out.
+            raise RetryableError("firebase_auth_unavailable") from exc
         return Principal(
             uid=claims["uid"],
             email=claims.get("email"),

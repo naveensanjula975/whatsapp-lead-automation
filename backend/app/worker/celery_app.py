@@ -29,7 +29,8 @@ celery_app.conf.update(
     task_soft_time_limit=270,
     broker_connection_retry_on_startup=True,
     # Must be longer than the longest retry delay, or Redis delivers tasks twice.
-    broker_transport_options={"visibility_timeout": 3600},
+    # The connect timeout keeps webhooks quick when Redis cannot be reached.
+    broker_transport_options={"visibility_timeout": 3600, "socket_connect_timeout": 5},
     timezone="UTC",
     beat_schedule={
         "due-followups": {"task": "leadflow.run", "schedule": 60, "args": ["followups.due", {}]},

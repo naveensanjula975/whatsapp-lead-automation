@@ -17,7 +17,8 @@ type Rows[T] = list[T]
 
 
 class Entity(BaseModel):
-    model_config = ConfigDict(extra="ignore")
+    # Validation errors reach logs and error monitoring, so they must not quote stored values.
+    model_config = ConfigDict(extra="ignore", hide_input_in_errors=True)
 
     id: str = Field(default_factory=new_id)
     created_at: datetime = Field(default_factory=utc_now)

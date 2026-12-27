@@ -16,10 +16,10 @@ The tests need no network, Redis or Firebase. The `world` fixture in `tests/conf
 
 | File | Covers |
 |---|---|
-| `test_webhooks.py` | Signatures, duplicates, parsing, delivery states, retries, messaging policy, crash recovery |
-| `test_access.py` | Authentication, roles, tenant isolation, invitations, settings and vault |
-| `test_ai.py` | Output validation, grounding, handover, health topics, knowledge |
-| `test_automation.py` | Workflow validation, branches, idempotency, loops, follow-ups |
+| `test_webhooks.py` | Signatures, duplicates, delivery states, retries, failed webhooks, crash recovery, the Meta adapter |
+| `test_access.py` | Authentication, roles, tenant isolation, invitations, vault, startup checks on settings, outages, background health |
+| `test_ai.py` | Output validation, grounding, handover, health topics, knowledge, provider errors |
+| `test_automation.py` | Messaging policy, workflow validation, branches, idempotency, loops, follow-ups |
 | `test_business.py` | The full journey from an ad to human takeover, CRM, orders, campaigns, analytics, billing, privacy |
 
 ## Frontend
@@ -70,7 +70,8 @@ Add `--repeat 3` to check that duplicates are ignored, and `--from 94700000123` 
 
 - Real Meta, OpenAI and Anthropic calls. Test these in staging with test accounts.
 - The quality of real AI answers, in particular in Sinhala and Tamil.
-- Missing composite indexes. The emulator does not enforce them.
+- Missing composite indexes and TTL policies. The emulator does not enforce either.
+- The deployment workflow, alerts, rollback and restore. Rehearse them in staging with [OPERATIONS.md](OPERATIONS.md).
 - Load, and several workers competing for the same work.
 - Cloud Run, Vercel and managed Redis.
 - Sending attachments. In development the emulator's links use HTTP, which the application refuses, so sending an attachment fails there. Test it in staging.

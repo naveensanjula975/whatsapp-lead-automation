@@ -19,7 +19,7 @@ from app.modules.businesses.models import Business
 from app.modules.businesses.service import BusinessService
 from app.modules.identity.models import User
 from app.modules.identity.service import AuthProvider
-from app.platform.cache import Cache
+from app.platform.cache import HEARTBEAT_KEY, Cache
 from app.platform.repository import ListPage
 from app.platform.store import DocumentStore, Filter, doc_path
 
@@ -34,7 +34,9 @@ class PlatformOverview(BaseModel):
 
 class IntegrationHealth(BaseModel):
     redis: bool
+    background_work: bool
     pending_webhooks: int
+    failed_webhooks: int
     dead_letters: int
     whatsapp_provider: str
     ai_provider: str
@@ -101,7 +103,9 @@ class AdminService:
     def health(self) -> IntegrationHealth:
         return IntegrationHealth(
             redis=self._cache.ping(),
+            background_work=self._cache.get(HEARTBEAT_KEY) is not None,
             pending_webhooks=self._store.count("webhook_events", [Filter("status", "==", "pending")]),
+            failed_webhooks=self._store.count("webhook_events", [Filter("status", "==", "dead")]),
             dead_letters=self._store.count("dead_letters"),
             whatsapp_provider=self._settings.whatsapp_provider, ai_provider=self._settings.ai_provider,
             embedding_provider=self._settings.embedding_provider,

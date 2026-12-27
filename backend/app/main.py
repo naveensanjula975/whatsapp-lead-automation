@@ -8,6 +8,8 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from google.api_core import exceptions as gexc
+from kombu.exceptions import OperationalError as QueueError
 from starlette.exceptions import HTTPException
 
 from app.api.v1 import account, automation, channels, commerce, crm, inbox, system
@@ -19,6 +21,11 @@ from app.core.middleware import RequestContextMiddleware
 
 log = get_logger("api")
 PREFIX = "/api/v1"
+# Brief faults in providers, Firestore and the queue. Clients may try again.
+UNAVAILABLE: tuple[type[Exception], ...] = (
+    RetryableError, gexc.ServiceUnavailable, gexc.DeadlineExceeded, gexc.ResourceExhausted, gexc.RetryError,
+    QueueError,
+)
 
 
 def error_response(
@@ -59,11 +66,14 @@ def create_app(container: Container) -> FastAPI:
     def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
         return error_response(request, exc.status, exc.code, exc.message, exc.details)
 
-    @app.exception_handler(RetryableError)
-    def handle_retryable(request: Request, exc: RetryableError) -> JSONResponse:
+    def handle_unavailable(request: Request, exc: Exception) -> JSONResponse:
+        log.warning("dependency_unavailable", error=type(exc).__name__)
         return error_response(
             request, 503, "temporarily_unavailable", "A connected service is busy. Try again shortly."
         )
+
+    for unavailable in UNAVAILABLE:
+        app.add_exception_handler(unavailable, handle_unavailable)
 
     @app.exception_handler(RequestValidationError)
     def handle_validation(request: Request, exc: RequestValidationError) -> JSONResponse:

@@ -53,6 +53,19 @@ Keep an offline copy of `CREDENTIAL_ENCRYPTION_KEYS`. Without it, every business
 
 Copy `deploy/env.example.yaml` to `deploy/staging.env.yaml` and `deploy/production.env.yaml`, fill in the values and commit them. They must not contain secrets.
 
+The backend checks its settings when it starts and lists every problem in the log:
+
+| Setting | Staging and production | Production also |
+|---|---|---|
+| `META_APP_SECRET`, `META_WEBHOOK_VERIFY_TOKEN` | Not the development values | |
+| `CREDENTIAL_ENCRYPTION_KEYS` | Present | |
+| `FRONTEND_URL`, `CORS_ORIGINS` | Start with `https://`, no wildcard | |
+| `REDIS_URL` | Not `localhost` | |
+| `VECTOR_BACKEND` | Either value | `firestore` |
+| The four `*_PROVIDER` settings | Mock or live | Live only |
+
+In the repository settings, protect `main` so that it accepts only pull requests that passed CI.
+
 Create the GitHub environments `staging` and `production`, add required reviewers, and set these variables in each:
 
 | Variable | Example |
@@ -65,7 +78,14 @@ Create the GitHub environments `staging` and `production`, add required reviewer
 
 ## 3. Deploy the backend
 
-Run the **Deploy backend** workflow and choose the environment. It builds the image, deploys Firestore rules and indexes, then the API, worker and scheduler, and finally checks `/api/v1/health/ready`. Run it only for a commit that passed CI: the workflow does not check that itself.
+Run the **Deploy backend** workflow and choose the environment. The workflow:
+
+1. stops if CI has not passed for this commit, if the settings file is missing, or if production is deployed from a branch other than `main`
+2. builds the image
+3. deploys Firestore rules and indexes, then the API, worker and scheduler
+4. checks `/api/v1/health/ready` and `/api/v1/health/background`
+
+After an update, the background check can pass for up to five minutes because of the previous version. Look at **Admin, Integration health** again after that time.
 
 - The worker and Beat use Cloud Run worker pools, which suit processes without HTTP. Confirm that they are available in your region, and check the command's flags with `gcloud run worker-pools deploy --help`.
 - If worker pools do not suit you, run the same image on GKE or a small virtual machine.
@@ -82,11 +102,12 @@ Vercel preview addresses change with each deployment. Give staging a fixed domai
 
 ## 5. After deployment
 
-1. Check `/api/v1/health/ready`.
+1. Check `/api/v1/health/ready` and `/api/v1/health/background`.
 2. Create the first administrator ([instructions](FIREBASE_SETUP.md#first-platform-administrator)).
 3. Configure the webhook in Meta ([instructions](META_SETUP.md)).
 4. Write to the test number and follow the message through to the reply and its read status.
-5. Set alerts for: readiness failures, API 5xx rate, `task_dead_lettered` and `graph_error` in the logs, Redis memory, and budget.
+5. Set up the uptime checks and alerts in [OPERATIONS.md](OPERATIONS.md#what-to-watch).
+6. Before you invite customers, complete the [launch checklist](OPERATIONS.md#before-launch).
 
 ## Scaling
 
@@ -130,7 +151,9 @@ Decide how much data loss and downtime you accept, and rehearse a restore in sta
 | Problem | Check |
 |---|---|
 | The service does not start | The log lists insecure or missing settings by name |
+| The workflow stops with "CI has not passed" | Wait for CI on this commit, or fix it. For a branch, open a pull request so that CI runs |
 | Readiness returns 503 | `checks` in the response shows whether Redis or Firestore failed |
+| The background check returns 503 | The logs of the worker and Beat. Both must run and use the same `REDIS_URL` as the API |
 | The browser reports a CORS error | `CORS_ORIGINS` contains the exact origin, without a slash at the end |
 | Follow-ups never run | Beat is running, and the `scheduled_tasks` indexes are ready |
 | Everything happens twice | More than one Beat is running |

@@ -32,6 +32,12 @@ def _redact_processor(_: Any, __: str, event: MutableMapping[str, Any]) -> Mutab
     return {k: redact(v, k) for k, v in event.items()}
 
 
+def _add_severity(_: Any, __: str, event: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
+    """Google Cloud Logging reads `severity`, so filters and alerts by level work."""
+    event["severity"] = str(event.get("level", "info")).upper()
+    return event
+
+
 def configure_logging(level: str) -> None:
     logging.basicConfig(level=level, format="%(message)s")
     # HTTPX logs full URLs at INFO, which can carry query credentials.
@@ -40,6 +46,7 @@ def configure_logging(level: str) -> None:
         processors=[
             structlog.contextvars.merge_contextvars,
             structlog.processors.add_log_level,
+            _add_severity,
             structlog.processors.TimeStamper(fmt="iso", utc=True),
             structlog.processors.format_exc_info,
             _redact_processor,

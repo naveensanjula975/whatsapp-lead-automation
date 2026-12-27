@@ -75,6 +75,8 @@ sequenceDiagram
 - **No lost webhooks.** Events are stored before they are queued. If Redis is down, Meta still gets a 200, and the scheduler resubmits events that stay pending for more than two minutes.
 - **Duplicates are harmless.** Webhook, message, AI run and analytics ids are derived from the source event. Creating the same id twice fails safely.
 - **Retries.** Temporary faults are retried up to six times with exponential backoff and jitter, respecting `Retry-After`. Permanent faults go straight to `dead_letters`, and the task's fallback runs. For example, a failed AI reply becomes a handover to a person.
+- **Failed webhooks can be repeated.** A webhook that used up its retries is kept until it expires. An administrator can queue it again after the cause is fixed.
+- **Outages are reported as temporary.** When Firestore, Firebase Auth, the queue or a provider does not answer, the API returns 503 with `temporarily_unavailable`, not a general error.
 - **Unknown send outcome.** If the connection drops after a send request leaves, the message is marked as failed and is not repeated. Staff see it and decide. Sending a customer the same message twice was judged worse.
 - **Crash recovery.** AI runs and sends take a short lease. If a worker dies, the redelivered task waits for the lease to end and then finishes or reports the work.
 
@@ -94,11 +96,16 @@ A workflow is a graph with one trigger, conditions that branch, and actions. The
 
 Logs are JSON with a request id and without message text or tokens. `X-Request-ID` is returned on every response and included in error bodies. Set `SENTRY_DSN` to report backend errors without personal data. The admin area shows integration health and failed tasks.
 
+Beat queues the follow-up scan every minute, and the worker that runs it writes a heartbeat to Redis that lasts five minutes. `/health/background` fails when the heartbeat is gone, so one check covers Beat, the queue and the worker. [OPERATIONS.md](OPERATIONS.md) lists the alerts to set and what to do about each.
+
 ## Known limits
 
 - Search matches the starts of words in names and phone numbers, not free text in messages.
 - Analytics are rolled up by day in the business timezone. Changing the timezone does not rewrite past days.
 - The brute-force vector index reads up to 2,000 chunks per search. Use `VECTOR_BACKEND=firestore` outside development.
+- Monthly usage is one document per business, which Firestore can update about once per second. A business with more traffic than that needs sharded counters.
+- If Redis loses its data, messages that were only queued stay on "Queued" until a person sends them again.
+- With `CHECK_REVOKED_TOKENS` on, every API request also calls Firebase Auth. This makes revocation immediate and adds a little time to each request.
 - Audio messages are stored and passed to a person. They are not transcribed.
 
 ## Decisions

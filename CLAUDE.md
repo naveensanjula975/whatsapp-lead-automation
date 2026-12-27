@@ -48,7 +48,9 @@ Outside Docker, start backend processes with `uv run --env-file ../.env …`. Go
 - Raise `RetryableError` for temporary faults and an `AppError` subclass for permanent ones.
 - A new filter and sort combination needs an index in `firebase/firestore.indexes.json`. The emulator does not report a missing one.
 - New personal data must be added to `modules/privacy.py`, for both export and deletion.
-- After an API change, update `frontend/src/lib/types.ts` and `docs/API.md`.
+- Top-level records that should not be kept forever need `expires_at` and a TTL entry in `firebase/firestore.indexes.json`.
+- After an API change, update `frontend/src/lib/types.ts` (or `admin.ts`) and `docs/API.md`.
+- After adding a log event that needs attention, a health check or a startup check, update `docs/OPERATIONS.md` or `docs/DEPLOYMENT.md`.
 - Interface text: sentence case, plain verbs, say what to do next. Teal means the AI is in control, marigold means a person is.
 
 ## Before finishing

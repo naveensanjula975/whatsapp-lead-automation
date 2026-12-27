@@ -93,6 +93,19 @@ def test_events_survive_a_queue_outage(world, monkeypatch):
     assert world.conversation(business.id).last_message_text
 
 
+def test_an_administrator_can_retry_failed_webhooks(world, client, as_user):
+    business, _ = world.business()
+    world.receive("Hello", drain=False)
+    _, payload = world.queue.items.popleft()
+    dead_letter(world.c, "webhook.process", payload, RetryableError("x"))
+    url = "/api/v1/admin/webhooks/retry"
+    assert client.post(url, headers=as_user("owner")).status_code == 403
+    assert client.post(url, headers=as_user("root|super")).json() == {"retried": 1}
+    world.drain()
+    assert world.conversation(business.id).unread_count == 1
+    assert client.post(url, headers=as_user("root|super")).json() == {"retried": 0}
+
+
 def test_username_customer_without_a_phone_number(world):
     """The same person is recognised by user id when the phone number is missing later."""
     business, _ = world.business()
@@ -164,6 +177,7 @@ def test_exhausted_retries_reach_the_dead_letter_store(world):
     dead_letter(world.c, "message.send", payload, RetryableError("x"))
     entry = world.store.query("dead_letters").items[0].data
     assert "secret" not in entry["reference"]
+    assert entry["expires_at"] > entry["created_at"]
     assert sent_message(world, business).status == MessageStatus.FAILED
 
 

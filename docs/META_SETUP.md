@@ -74,7 +74,7 @@ Check each point against Meta's current documentation. The code location shows w
 |---|---|
 | Webhook verification fails | The verify token matches, and the URL ends in `/api/v1/webhooks/whatsapp` |
 | Webhooks return 403 | `META_APP_SECRET` belongs to the same app, and no proxy changes the body |
-| Webhooks return 200 but no conversation appears | The worker is running, and the number is connected. Look at **Admin, Failed tasks** |
+| Webhooks return 200 but no conversation appears | The worker is running, and the number is connected. Look at **Admin, Integration health** and [failed webhooks](OPERATIONS.md#webhooks-failed) |
 | "This number does not belong to the WhatsApp Business Account" | You entered the phone number id, not the phone number |
 | Messages fail with `whatsapp_190` | The token expired. Reconnect the number |
 | A message says it was not confirmed | The connection dropped while sending. Check the conversation in WhatsApp before you send it again |

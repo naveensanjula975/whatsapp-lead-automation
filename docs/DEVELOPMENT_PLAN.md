@@ -21,10 +21,12 @@ Status is in [PROGRESS.md](PROGRESS.md).
 
 1. Install dependencies, commit both lockfiles and fix whatever the first test run finds.
 2. Run the stack locally and complete the end-to-end tests.
-3. Check the assumptions in [META_SETUP.md](META_SETUP.md#what-to-verify) against live documentation.
-4. Deploy to staging. Test with a Meta test number and a real AI provider.
-5. Have fluent speakers review the Sinhala and Tamil text and replies.
-6. Complete the security and privacy list in [SECURITY.md](SECURITY.md#before-launch).
+3. Push the repository to GitHub, get CI to pass and protect `main`.
+4. Check the assumptions in [META_SETUP.md](META_SETUP.md#what-to-verify) against live documentation.
+5. Deploy to staging. Test with a Meta test number and a real AI provider.
+6. Rehearse the procedures in [OPERATIONS.md](OPERATIONS.md) in staging, including rollback and restore.
+7. Have fluent speakers review the Sinhala and Tamil text and replies.
+8. Complete the [launch checklist](OPERATIONS.md#before-launch).
 
 ## Later
 

@@ -9,6 +9,15 @@ from app.modules.ai.provider import Embeddings, ModelRequest, ModelResult
 from app.modules.ai.schema import InvalidModelOutput
 
 TIMEOUT_SECONDS = 60
+# Timeouts, conflicts, rate limits and every server fault are worth another try.
+_TRANSIENT = {408, 409, 429}
+
+
+def provider_error(provider: str, status: int) -> Exception:
+    """Map an HTTP status by number, so new SDK exception classes cannot change the outcome."""
+    if status in _TRANSIENT or status >= 500:
+        return RetryableError(f"{provider}_unavailable")
+    return ProviderRejected("The AI provider rejected the request", code=f"{provider}_{status}")
 
 
 class OpenAIModel:
@@ -34,10 +43,10 @@ class OpenAIModel:
                     }
                 },
             )
-        except (openai.APIConnectionError, openai.RateLimitError, openai.InternalServerError) as exc:
+        except openai.APIConnectionError as exc:  # also covers timeouts
             raise RetryableError("openai_unavailable") from exc
         except openai.APIStatusError as exc:
-            raise ProviderRejected("The AI provider rejected the request", code=f"openai_{exc.status_code}") from exc
+            raise provider_error("openai", exc.status_code) from exc
         if response.status != "completed" or not response.output_text:
             raise InvalidModelOutput("The AI response was incomplete")
         usage = response.usage
@@ -63,12 +72,10 @@ class AnthropicModel:
                 max_tokens=request.max_output_tokens,
                 output_config={"format": {"type": "json_schema", "schema": request.json_schema}},
             )
-        except (anthropic.APIConnectionError, anthropic.RateLimitError, anthropic.InternalServerError) as exc:
+        except anthropic.APIConnectionError as exc:  # also covers timeouts
             raise RetryableError("anthropic_unavailable") from exc
         except anthropic.APIStatusError as exc:
-            raise ProviderRejected(
-                "The AI provider rejected the request", code=f"anthropic_{exc.status_code}"
-            ) from exc
+            raise provider_error("anthropic", exc.status_code) from exc
         text = "".join(block.text for block in response.content if block.type == "text")
         if response.stop_reason != "end_turn" or not text:
             raise InvalidModelOutput("The AI response was incomplete")
@@ -87,8 +94,8 @@ class OpenAIEmbedder:
     def embed(self, texts: list[str]) -> Embeddings:
         try:
             result = self._client.embeddings.create(model=self._model, input=texts, dimensions=self._dimensions)
-        except (openai.APIConnectionError, openai.RateLimitError, openai.InternalServerError) as exc:
+        except openai.APIConnectionError as exc:
             raise RetryableError("openai_unavailable") from exc
         except openai.APIStatusError as exc:
-            raise ProviderRejected("Embedding failed", code=f"openai_{exc.status_code}") from exc
+            raise provider_error("openai", exc.status_code) from exc
         return Embeddings([row.embedding for row in result.data], result.usage.total_tokens)

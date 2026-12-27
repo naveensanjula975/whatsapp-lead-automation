@@ -40,6 +40,8 @@ Under **AI settings**:
 7. Check that prices, percentages and links appear in the facts. If not, hand over.
 8. Check that nobody took over in the meantime, then send.
 
+If the provider times out, limits requests or has a server fault, the task is retried up to six times and then goes to a person. If the provider refuses the request, for example because of a wrong key or model name, it goes to a person at once.
+
 Common opening questions are cached for 10 minutes. Changing products, stock or knowledge clears the cache.
 
 ## Better answers

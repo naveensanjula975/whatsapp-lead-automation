@@ -31,7 +31,9 @@ export interface PlatformOverview {
 
 export interface IntegrationHealth {
   redis: boolean;
+  background_work: boolean;
   pending_webhooks: number;
+  failed_webhooks: number;
   dead_letters: number;
   whatsapp_provider: string;
   ai_provider: string;

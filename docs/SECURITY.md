@@ -19,7 +19,7 @@ Firestore rules allow browsers to read five live collections of a business they 
 
 - Tenant access tokens are encrypted with AES-256-GCM ([ADR-0005](adr/0005-credential-vault.md)) and never returned by the API.
 - Platform secrets come from environment variables, filled by Secret Manager when deployed.
-- A deployed backend refuses to start with development secrets, without encryption keys, with a wildcard CORS origin, or with an emulator configured. Production also refuses mock providers. Development mode refuses to start without the Firestore emulator.
+- A deployed backend refuses to start with development secrets or addresses, without encryption keys, with a wildcard or unencrypted CORS origin, or with the authentication emulator configured. Production also refuses mock providers. The full list is in [DEPLOYMENT.md](DEPLOYMENT.md#2-configure-github). Development mode refuses to start without the Firestore emulator.
 
 ### Rotate credential keys
 
@@ -51,10 +51,18 @@ There is no bulk-send feature. Each message passes the consent, 24-hour window, 
 - Website imports refuse private and internal addresses.
 - CSV exports neutralise spreadsheet formulas.
 - Content Security Policy with nonces in the frontend, plus strict headers on the API.
+- After sign-in, the browser is sent only to addresses inside the application.
 - Logs leave out message text, tokens and submitted values.
+- Raw webhooks, finished follow-ups and failed-task records expire ([periods](DATABASE.md#retention-and-deletion)).
 - Role changes, exports, deletions, consent changes and integration changes are written to the audit log.
 
+If a secret or an account is compromised, follow [OPERATIONS.md](OPERATIONS.md#a-secret-was-exposed).
+
+If Redis is unavailable, rate limits are not applied until it returns. Authentication, permissions and tenant checks do not depend on Redis.
+
 ## Before launch
+
+This list covers security. The complete launch checklist is in [OPERATIONS.md](OPERATIONS.md#before-launch).
 
 - [ ] Independent security review and penetration test
 - [ ] Privacy notice, data processing agreements with Meta, Google and the AI provider, and a retention period

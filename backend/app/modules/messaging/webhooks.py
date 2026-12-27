@@ -7,7 +7,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict
 
 from app.core.errors import Forbidden, InvalidInput
 from app.core.logging import get_logger
@@ -36,6 +36,8 @@ class WebhookEvent(Entity):
 
 
 class InboundMessage(BaseModel):
+    model_config = ConfigDict(hide_input_in_errors=True)
+
     wa_message_id: str
     wa_id: str | None
     wa_user_id: str | None
@@ -209,6 +211,14 @@ class WebhookIntake:
         self._store.update(
             doc_path(COLLECTION, event_id), {"status": status, "outcome": outcome, "updated_at": self._now()}
         )
+
+    def retry_dead(self) -> int:
+        """Process events again after the cause of their failure was fixed. Handling is idempotent."""
+        page = self._store.query(COLLECTION, [Filter("status", "==", "dead")], limit=200)
+        for row in page.items:
+            self.finish(row.id, "pending")
+            self._submit(row.id)
+        return len(page.items)
 
     def resubmit_stalled(self) -> int:
         cutoff = self._now() - RESUBMIT_AFTER

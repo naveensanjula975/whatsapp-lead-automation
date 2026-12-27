@@ -4,16 +4,18 @@ import base64
 import os
 
 import pytest
+from google.api_core.exceptions import ServiceUnavailable
 from pydantic import ValidationError
 
 from app.config import Settings
 from app.container import build_container
-from app.core.errors import AppError, Conflict, Forbidden, NotFound
+from app.core.errors import AppError, Conflict, Forbidden, NotFound, RetryableError
 from app.core.logging import redact
 from app.modules.identity.models import InvitationCreate, Role
 from app.modules.messaging.models import NumberConnect
 from app.platform.queue import MemoryQueue
 from app.platform.vault import CredentialCipher, build_cipher
+from app.worker.handlers import run_task
 from tests.conftest import NUMBER
 
 API = "/api/v1"
@@ -177,9 +179,37 @@ def test_cipher_rotates_keys_and_binds_context():
         build_cipher(base64.b64encode(b"short").decode())
 
 
+def deployed(**changes):
+    """Settings that a deployed environment accepts, unless `changes` breaks them."""
+    base = {
+        "environment": "staging", "meta_app_secret": "a", "meta_webhook_verify_token": "b",
+        "credential_encryption_keys": base64.b64encode(os.urandom(32)).decode(),
+        "frontend_url": "https://app.example.com", "cors_origins": ["https://app.example.com"],
+        "redis_url": "rediss://redis.internal:6379/0",
+    }
+    return Settings(_env_file=None, **{**base, **changes})
+
+
 def test_production_refuses_development_settings():
     with pytest.raises(ValidationError, match="META_APP_SECRET"):
         Settings(_env_file=None, environment="production")
+
+
+@pytest.mark.parametrize(
+    ("changes", "problem"),
+    [
+        ({"frontend_url": "http://localhost:3000"}, "FRONTEND_URL"),
+        ({"cors_origins": ["http://app.example.com"]}, "CORS_ORIGINS"),
+        ({"cors_origins": ["*"]}, "CORS_ORIGINS"),
+        ({"redis_url": "redis://localhost:6379/0"}, "REDIS_URL"),
+        ({"environment": "production"}, "VECTOR_BACKEND"),
+        ({"environment": "production", "vector_backend": "firestore"}, "mock providers"),
+    ],
+)
+def test_deployed_settings_must_be_complete(changes, problem):
+    assert deployed().is_deployed
+    with pytest.raises(ValidationError, match=problem):
+        deployed(**changes)
 
 
 def test_development_mode_refuses_a_real_firebase_project(monkeypatch):
@@ -190,12 +220,28 @@ def test_development_mode_refuses_a_real_firebase_project(monkeypatch):
 
 def test_deployed_mode_refuses_the_auth_emulator(monkeypatch):
     monkeypatch.setenv("FIREBASE_AUTH_EMULATOR_HOST", "localhost:9099")
-    settings = Settings(
-        _env_file=None, environment="staging", meta_app_secret="a", meta_webhook_verify_token="b",
-        credential_encryption_keys=base64.b64encode(os.urandom(32)).decode(),
-    )
     with pytest.raises(RuntimeError, match="deployed environment"):
-        build_container(settings, MemoryQueue())
+        build_container(deployed(), MemoryQueue())
+
+
+def test_an_outage_of_a_connected_service_is_reported_as_temporary(client, as_user, world, monkeypatch):
+    for error in (RetryableError("firebase_auth_unavailable"), ServiceUnavailable("firestore")):
+
+        def fail(_token, error=error):
+            raise error
+
+        monkeypatch.setattr(world.auth, "verify", fail)
+        response = client.get(f"{API}/auth/session", headers=as_user("alice"))
+        assert (response.status_code, response.json()["error"]["code"]) == (503, "temporarily_unavailable")
+
+
+def test_background_health_follows_the_worker(client, as_user, world):
+    url = f"{API}/health/background"
+    assert client.get(url).status_code == 503
+    run_task(world.c, "followups.due", {})
+    assert client.get(url).json() == {"status": "ok", "checks": {"background_work": True}}
+    health = client.get(f"{API}/admin/health", headers=as_user("root|super")).json()
+    assert (health["background_work"], health["failed_webhooks"]) == (True, 0)
 
 
 def test_logs_hide_secrets_and_message_content():

@@ -232,6 +232,9 @@ def test_followup_is_sent_when_due_and_only_once(world):
     run_due(world)
     run_due(world)
     assert [c.text for _, c in world.whatsapp.sent[before:]] == ["Still interested?"]
+    # Finished follow-ups hold customer data, so they get an expiry date.
+    task = world.store.query("scheduled_tasks").items[0].data
+    assert (task["status"], task["expires_at"] > world.now) == ("done", True)
 
 
 def test_reply_cancels_and_replaces_followups(world):

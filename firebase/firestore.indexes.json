@@ -47,6 +47,9 @@
   ],
   "fieldOverrides": [
     { "collectionGroup": "webhook_events", "fieldPath": "expires_at", "ttl": true, "indexes": [] },
+    { "collectionGroup": "scheduled_tasks", "fieldPath": "expires_at", "ttl": true, "indexes": [] },
+    { "collectionGroup": "dead_letters", "fieldPath": "expires_at", "ttl": true, "indexes": [] },
+    { "collectionGroup": "invitations", "fieldPath": "expires_at", "ttl": true, "indexes": [] },
     { "collectionGroup": "webhook_events", "fieldPath": "payload", "indexes": [] },
     { "collectionGroup": "messages", "fieldPath": "text", "indexes": [] },
     { "collectionGroup": "messages", "fieldPath": "content", "indexes": [] },

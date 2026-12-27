@@ -2,8 +2,6 @@
 
 LeadFlow AI turns WhatsApp messages from advertisements into tracked leads. It answers customers from a business's own products and policies, hands over to staff when it should, and reports what each campaign brought in. One installation serves many businesses.
 
-> **Status:** the code is written for a first version, but has not been run or tested yet. It is not ready for customers.
-
 ## Features
 
 - Shared inbox with live updates, AI replies, staff takeover, notes and suggestions

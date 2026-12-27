@@ -31,6 +31,7 @@
     { "collectionGroup": "conversation_notes", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "conversation_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
     { "collectionGroup": "activities", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "lead_id", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
     { "collectionGroup": "customers", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "search_tokens", "arrayConfig": "CONTAINS" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
+    { "collectionGroup": "customers", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "last_inbound_at", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "ASCENDING" }] },
     { "collectionGroup": "products", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "active", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
     { "collectionGroup": "products", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "category", "order": "ASCENDING" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },
     { "collectionGroup": "products", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "search_tokens", "arrayConfig": "CONTAINS" }, { "fieldPath": "created_at", "order": "DESCENDING" }] },

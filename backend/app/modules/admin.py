@@ -96,7 +96,9 @@ class AdminService:
             businesses=count("businesses"),
             suspended_businesses=count("businesses", [Filter("status", "==", "suspended")]),
             users=count("users"),
-            subscriptions={s.value: count("subscriptions", [Filter("status", "==", s.value)]) for s in SubscriptionStatus},
+            subscriptions={
+                s.value: count("subscriptions", [Filter("status", "==", s.value)]) for s in SubscriptionStatus
+            },
             plans={p.value: count("subscriptions", [Filter("plan", "==", p.value)]) for p in PlanId},
         )
 

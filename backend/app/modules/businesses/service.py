@@ -4,12 +4,12 @@ from datetime import timedelta
 
 from pydantic import BaseModel
 
-from app.core.errors import Conflict, NotFound
+from app.core.errors import Conflict, Forbidden, NotFound
 from app.core.util import Clock
 from app.modules.audit import AuditLog
 from app.modules.billing.service import Subscription
 from app.modules.businesses.models import Business, BusinessCreate, BusinessUpdate
-from app.modules.identity.models import Membership, Principal, Role, TenantContext
+from app.modules.identity.models import Membership, Permission, Principal, Role, TenantContext
 from app.modules.identity.service import membership_path
 from app.platform.repository import plain
 from app.platform.store import Data, DocumentStore, Filter, Increment, Transaction, doc_path
@@ -67,6 +67,9 @@ class BusinessService:
         return business
 
     def update(self, ctx: TenantContext, request: BusinessUpdate) -> Business:
+        if request.privacy is not None and not ctx.can(Permission.CUSTOMERS_DELETE):
+            # A retention period deletes customers, so it needs the same permission as deleting one.
+            raise Forbidden("Your role does not allow this")
         current = self.get(ctx.business_id)
         changes: Data = {}
         for name in request.model_fields_set:

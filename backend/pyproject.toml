@@ -43,7 +43,7 @@ addopts = "-ra --strict-markers"
 markers = ["emulator: needs the Firebase Emulator Suite"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 target-version = "py312"
 
 [tool.ruff.lint]

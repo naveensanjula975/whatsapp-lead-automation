@@ -77,6 +77,8 @@ export interface Business {
     hot_threshold: number;
     max_ai_adjustment: number;
   };
+  /** null keeps customers until someone deletes them. Changing it needs `customers:delete`. */
+  privacy: { delete_inactive_after_days: number | null };
   healthcare_review_approved: boolean;
   is_demo: boolean;
 }

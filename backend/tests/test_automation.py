@@ -133,7 +133,8 @@ def test_workflow_validation():
         [{"source": "start", "target": "a"}, {"source": "a", "target": "b"}, {"source": "b", "target": "a"}],
     )
     assert "loop" in problems(loop)
-    assert "not connected" in problems(workflow([tag, action("b", "add_tag", tag="y")], [{"source": "start", "target": "a"}]))
+    loose = workflow([tag, action("b", "add_tag", tag="y")], [{"source": "start", "target": "a"}])
+    assert "not connected" in problems(loose)
     assert "keyword" in problems(chain(tag, trigger={"trigger": "keyword_detected"}))
     late = action("a", "schedule_followup", delay_minutes=1440, text="Hello")
     assert "approved template" in problems(chain(late))

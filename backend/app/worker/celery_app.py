@@ -5,6 +5,7 @@ from typing import Any
 
 import sentry_sdk
 from celery import Celery, Task
+from celery.schedules import crontab
 from celery.signals import setup_logging, worker_process_init
 
 from app.config import get_settings
@@ -37,6 +38,11 @@ celery_app.conf.update(
         "resubmit-webhooks": {"task": "leadflow.run", "schedule": 120, "args": ["webhook.resubmit", {}]},
         "time-triggers": {"task": "leadflow.run", "schedule": 300, "args": ["automation.scan", {}]},
         "ad-spend": {"task": "leadflow.run", "schedule": 21600, "args": ["ads.queue_spend_sync", {}]},
+        # A fixed time, because a daily interval would start again whenever Beat restarts.
+        "retention": {
+            "task": "leadflow.run", "schedule": crontab(hour=20, minute=30),
+            "args": ["privacy.queue_retention", {}],
+        },
     },
 )
 

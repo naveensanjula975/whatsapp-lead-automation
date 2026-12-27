@@ -56,6 +56,12 @@ class MessagingSettings(BaseModel):
     quick_replies: list[Annotated[str, Field(max_length=1000)]] = Field(default_factory=list, max_length=50)
 
 
+class PrivacySettings(BaseModel):
+    """None keeps customers until someone deletes them. Changing this needs `customers:delete`."""
+
+    delete_inactive_after_days: int | None = Field(None, ge=90, le=3650)
+
+
 class Business(Entity):
     name: str
     industry: str = "retail"
@@ -70,6 +76,7 @@ class Business(Entity):
     ai: AISettings = Field(default_factory=AISettings)
     messaging: MessagingSettings = Field(default_factory=MessagingSettings)
     scoring: ScoringRules = Field(default_factory=ScoringRules)
+    privacy: PrivacySettings = Field(default_factory=PrivacySettings)
     status: Literal["active", "suspended"] = "active"
     # Set by a platform administrator after a separate privacy and compliance review.
     healthcare_review_approved: bool = False
@@ -115,3 +122,4 @@ class BusinessUpdate(BaseModel):
     ai: AISettings | None = None
     messaging: MessagingSettings | None = None
     scoring: ScoringRules | None = None
+    privacy: PrivacySettings | None = None

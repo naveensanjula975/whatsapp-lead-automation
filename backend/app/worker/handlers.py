@@ -53,6 +53,9 @@ HANDLERS: dict[str, Handler] = {
     "ads.enrich": lambda c, p: c.campaigns.enrich(p["business_id"], p["ad_id"]),
     "ads.sync_spend": lambda c, p: c.campaigns.sync_spend(p["business_id"]),
     "ads.queue_spend_sync": lambda c, _: c.campaigns.queue_spend_sync(),
+    "privacy.queue_retention": lambda c, _: c.privacy.queue_retention(),
+    "privacy.expire": lambda c, p: c.privacy.expire(p["business_id"]),
+    "privacy.expire_customer": lambda c, p: c.privacy.expire_customer(p["business_id"], p["customer_id"]),
 }
 
 # What must still happen when every retry has failed.

@@ -190,7 +190,8 @@ class Container:
     @cached_property
     def privacy(self) -> PrivacyService:
         return PrivacyService(
-            self.adapters.store, self.crm, self.conversations, self.catalog, self.scheduler, self.audit
+            self.adapters.store, self.adapters.queue, self.businesses, self.crm, self.conversations,
+            self.catalog, self.scheduler, self.audit, self.clock,
         )
 
     @cached_property

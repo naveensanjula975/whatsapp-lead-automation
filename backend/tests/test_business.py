@@ -16,6 +16,7 @@ from app.modules.catalog import (
 )
 from app.modules.crm.models import ConsentStatus, LeadCreate, LeadFilters, LeadSource, LeadStatus, LeadUpdate
 from app.modules.crm.service import csv_safe
+from app.modules.identity.models import Role
 from app.modules.messaging.models import MessageStatus, Mode
 from app.platform.memory_store import MemoryStore
 from app.platform.store import Filter, Increment
@@ -249,7 +250,8 @@ def test_lead_form_contact_needs_recorded_opt_in(world, monkeypatch):
     def submit(leadgen_id, opt_in):
         answers = {"full_name": "Form Lead", "phone_number": f"+9470{leadgen_id}", "whatsapp_opt_in": opt_in}
         monkeypatch.setattr(world.c.adapters.marketing, "get_lead_form", lambda *_: answers)
-        world.deliver(envelope({"page_id": "300000000000001", "leadgen_id": leadgen_id, "form_id": "1"}, field="leadgen"))
+        form = {"page_id": "300000000000001", "leadgen_id": leadgen_id, "form_id": "1"}
+        world.deliver(envelope(form, field="leadgen"))
         customer = world.c.crm.referenced_by_phone(business.id, f"9470{leadgen_id}")
         assert customer is not None
         return customer.consent
@@ -323,6 +325,76 @@ def test_customer_export_and_erasure(world, client, as_user):
     assert world.c.catalog.orders.count(business.id) == 1  # Kept for accounting, without personal data.
     world.receive("Hello")
     assert world.c.crm.customers.list(business.id).items[0].id != customer.id
+
+
+def run_retention(world):
+    run_task(world.c, "privacy.queue_retention", {})
+    world.drain()
+
+
+def test_inactive_customers_are_deleted_after_the_chosen_period(world):
+    business, ctx = world.business()
+    product = world.product(ctx)
+    world.update(ctx, privacy={"delete_inactive_after_days": 90})
+    world.c.crm.create_manual(business, "owner", LeadCreate(name="Walk-in", phone="94770000003"))
+    for index, sender in enumerate(("94770000001", "94770000002", "94770000004")):
+        world.advance(minutes=1)
+        world.receive(f"Hello {index}", sender=sender)
+    order = order_for(world, ctx, product)  # For the newest customer, 94770000004.
+
+    def phones():
+        return {c.phone[-1] for c in world.c.crm.customers.list(business.id).items}
+
+    world.advance(days=60)
+    world.receive("Still there?", sender="94770000002")
+    run_retention(world)
+    assert phones() == {"1", "2", "3", "4"}
+
+    world.advance(days=31)
+    run_retention(world)
+    assert phones() == {"2", "4"}, "recent contact and unfinished orders keep a customer"
+    remaining = str({p: d for p, d in world.store._docs.items() if not p.startswith("webhook_events/")})
+    assert "94770000001" not in remaining
+    assert "Walk-in" not in remaining
+    deleted = [e for e in world.c.audit.entries.list(business.id, limit=100).items if e.action == "customer.deleted"]
+    assert [e.actor for e in deleted] == ["system", "system"]
+
+    world.c.catalog.update_order(ctx, order.id, OrderUpdate(status=OrderStatus.CANCELLED))
+    world.advance(days=91)
+    run_retention(world)
+    assert phones() == set()
+    assert world.c.catalog.orders.count(business.id) == 1
+
+
+def test_customers_are_kept_without_a_retention_period(world):
+    business, ctx = world.business()
+    world.update(ctx, privacy={"delete_inactive_after_days": 90})
+    world.receive("Hello")
+    customer = world.c.crm.customers.list(business.id).items[0]
+    world.advance(days=100)
+    # Turned off after the customer's task was queued, so the task must do nothing.
+    assert world.c.privacy.expire(business.id) == 1
+    world.update(ctx, privacy={"delete_inactive_after_days": None})
+    world.drain()
+    run_retention(world)
+    assert world.c.crm.customers.find(business.id, customer.id)
+
+
+def test_a_retention_period_needs_permission_to_delete_customers(world, client, as_user):
+    business, _ = world.business()
+    world.member(business.id, "mia", Role.MANAGER)
+
+    def save(uid, **changes):
+        return client.patch(f"{API}/{business.id}", json=changes, headers=as_user(uid))
+
+    period = {"delete_inactive_after_days": 365}
+    assert save("mia", description="Clothes").status_code == 200
+    assert save("mia", privacy=period).status_code == 403
+    assert save("owner", privacy=period).json()["privacy"] == period
+    assert save("owner", privacy={"delete_inactive_after_days": 30}).status_code == 422
+    assert save("owner", privacy={"delete_inactive_after_days": None}).json()["privacy"] == {
+        "delete_inactive_after_days": None
+    }
 
 
 # --- Store semantics the app depends on ---

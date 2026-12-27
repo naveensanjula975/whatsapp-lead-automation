@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/overla
 import { memberName, useBusinessProfile, useMembers, useTenantChange, useTenantPages } from "@/lib/data";
 import { dateTime, label } from "@/lib/format";
 import { CURRENCIES, DAYS, INDUSTRIES, timezones } from "@/lib/options";
+import { useBusiness } from "@/lib/session";
 import type { Business, OpeningInterval } from "@/lib/types";
 
 export default function SettingsPage() {
@@ -26,12 +27,14 @@ export default function SettingsPage() {
               <TabsTrigger value="hours">Opening hours</TabsTrigger>
               <TabsTrigger value="policies">Delivery and payment</TabsTrigger>
               <TabsTrigger value="messaging">Messaging</TabsTrigger>
+              <TabsTrigger value="privacy">Privacy</TabsTrigger>
               <TabsTrigger value="activity">Activity log</TabsTrigger>
             </TabsList>
             <TabsContent value="profile"><ProfileForm business={business} /></TabsContent>
             <TabsContent value="hours"><HoursForm business={business} /></TabsContent>
             <TabsContent value="policies"><PolicyForm business={business} /></TabsContent>
             <TabsContent value="messaging"><MessagingForm business={business} /></TabsContent>
+            <TabsContent value="privacy"><PrivacyForm business={business} /></TabsContent>
             <TabsContent value="activity"><ActivityLog timezone={business.timezone} /></TabsContent>
           </Tabs>
         )}
@@ -173,6 +176,53 @@ function MessagingForm({ business }: { business: Business }) {
       <Field label="Quick replies" hint="One on each line. Your team can insert these while replying.">
         <Textarea className="min-h-40" value={replies} onChange={(e) => setReplies(e.target.value)} />
       </Field>
+    </SettingsForm>
+  );
+}
+
+const PERIODS: [number, string][] = [
+  [183, "6 months"], [365, "1 year"], [730, "2 years"], [1095, "3 years"], [1825, "5 years"],
+];
+
+function PrivacyForm({ business }: { business: Business }) {
+  const { can } = useBusiness();
+  const current = business.privacy.delete_inactive_after_days;
+  const [days, setDays] = useState(current);
+  const [confirmed, setConfirmed] = useState(false);
+  const allowed = can("customers:delete");
+  // A new or shorter period deletes customers who would otherwise have been kept.
+  const deletesMore = days !== null && (current === null || days < current);
+  const options = current === null || PERIODS.some(([value]) => value === current)
+    ? PERIODS
+    : [...PERIODS, [current, `${current} days`] as [number, string]];
+  return (
+    <SettingsForm
+      body={() => ({ privacy: { delete_inactive_after_days: days } })}
+      disabled={!allowed || (deletesMore && !confirmed)}
+    >
+      <Field
+        label="Delete inactive customers"
+        hint={allowed
+          ? "Counted from the last message, note, order change or appointment. Customers with an unfinished order are kept."
+          : "Only an owner can change this."}
+      >
+        <Select
+          disabled={!allowed} value={days ?? ""}
+          onChange={(e) => { setDays(e.target.value ? Number(e.target.value) : null); setConfirmed(false); }}
+        >
+          <option value="">Never</option>
+          {options.map(([value, text]) => <option key={value} value={value}>After {text}</option>)}
+        </Select>
+      </Field>
+      <p className="text-sm text-muted-foreground">
+        This deletes their profile, leads, conversations, messages and files. Orders and reports stay, without personal details.
+      </p>
+      {allowed && deletesMore && (
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" className="mt-0.5 size-4" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+          I understand that customers who are already inactive for this long are deleted within a day, and cannot be restored.
+        </label>
+      )}
     </SettingsForm>
   );
 }

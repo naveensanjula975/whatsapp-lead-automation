@@ -94,7 +94,7 @@
   --color-ring: var(--ring);
   --color-chart-surface: var(--chart-surface);
   --font-sans: var(--font-anek), var(--font-anek-tamil), var(--font-sinhala), system-ui, sans-serif;
-  --font-display: var(--font-stick), var(--font-anek), sans-serif;
+  --font-display: var(--font-stick), var(--font-anek), var(--font-anek-tamil), sans-serif;
 }
 
 @layer base {

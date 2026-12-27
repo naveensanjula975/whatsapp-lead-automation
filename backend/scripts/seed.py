@@ -33,6 +33,7 @@ from scripts.payloads import ad_referral, text_message
 PHONE_NUMBER_ID = "100000000000001"
 WABA_ID = "200000000000001"
 PASSWORD = "demo-password"  # noqa: S105 - emulator accounts only
+SIMULATED_TOKEN = "simulated-access-token"  # noqa: S105 - never sent anywhere
 ACCOUNTS = [
     ("owner@demo.example", "Demo Owner", Role.OWNER),
     ("manager@demo.example", "Demo Manager", Role.MANAGER),
@@ -108,7 +109,9 @@ def main() -> None:
     business = c.businesses.create(owner, BusinessCreate(name="Ceylon Threads (Demo)", industry="retail"))
     ctx = TenantContext(business_id=business.id, uid=owner.uid, role=Role.OWNER, email=owner_email)
     c.businesses.patch(business.id, {"is_demo": True})
-    c.billing.update_subscription(business.id, limit_overrides={}, feature_flags={"lead_forms": True, "website_import": True})
+    c.billing.update_subscription(
+        business.id, limit_overrides={}, feature_flags={"lead_forms": True, "website_import": True}
+    )
     c.businesses.update(
         ctx,
         BusinessUpdate(
@@ -129,9 +132,9 @@ def main() -> None:
         c.adapters.store.set(membership_path(business.id, uid), plain(member))
 
     c.channels.connect(
-        ctx, NumberConnect(phone_number_id=PHONE_NUMBER_ID, waba_id=WABA_ID, access_token="simulated-access-token")
+        ctx, NumberConnect(phone_number_id=PHONE_NUMBER_ID, waba_id=WABA_ID, access_token=SIMULATED_TOKEN)
     )
-    c.campaigns.connect(ctx, MarketingConnect(access_token="simulated-access-token", page_id="300000000000001"))
+    c.campaigns.connect(ctx, MarketingConnect(access_token=SIMULATED_TOKEN, page_id="300000000000001"))
     template = c.channels.templates.create(
         MessageTemplate(
             id="demo_followup", business_id=business.id, name="order_help", language="en", category="UTILITY",
@@ -167,9 +170,15 @@ def main() -> None:
         automation(
             "Follow up quiet leads", {"trigger": "message_received"},
             [
-                {"kind": "schedule_followup", "delay_minutes": 120, "text": "Is there anything else you would like to know?"},
+                {
+                    "kind": "schedule_followup", "delay_minutes": 120,
+                    "text": "Is there anything else you would like to know?",
+                },
                 {"kind": "schedule_followup", "delay_minutes": 1440, "template_id": template.id},
-                {"kind": "schedule_followup", "delay_minutes": 4320, "template_id": template.id, "only_interested": True},
+                {
+                    "kind": "schedule_followup", "delay_minutes": 4320, "template_id": template.id,
+                    "only_interested": True,
+                },
             ],
         ),
         automation(
@@ -206,7 +215,9 @@ def main() -> None:
             OrderCreate(
                 customer_id=buyer.id, delivery_fee_minor=40000, payment_method="Cash on delivery",
                 items=[CartItem(product_id=shirt.id, variant_id=shirt.variants[1].id, quantity=2)],
-                delivery=DeliveryDetails(recipient=buyer.name, phone="94700000001", address="1 Synthetic Road, Colombo"),
+                delivery=DeliveryDetails(
+                    recipient=buyer.name, phone="94700000001", address="1 Synthetic Road, Colombo"
+                ),
             ),
         )
         c.catalog.update_order(ctx, order.id, OrderUpdate(status=OrderStatus.CONFIRMED))

@@ -12,6 +12,7 @@ from app.config import get_settings
 from app.container import Container, build_container
 from app.core.errors import AppError, RetryableError
 from app.core.logging import configure_logging
+from app.core.monitoring import start_monitoring
 from app.platform.queue import backoff_seconds
 from app.worker.handlers import dead_letter, run_task
 
@@ -66,11 +67,7 @@ def _configure_logging(**_: Any) -> None:
 def _start_process(**_: Any) -> None:
     # Clients hold sockets, so each forked process builds its own.
     worker_container.cache_clear()
-    if settings.sentry_dsn:
-        sentry_sdk.init(
-            settings.sentry_dsn, environment=settings.environment, send_default_pii=False,
-            include_local_variables=False,
-        )
+    start_monitoring(settings.sentry_dsn, settings.environment)
 
 
 @celery_app.task(bind=True, name="leadflow.run", max_retries=settings.max_task_retries)

@@ -92,9 +92,10 @@ def _check_paths(graph: Graph, start: str, report: Report) -> None:
         if node_id in finished:
             return not finished[node_id]  # Unfinished means it is on the current path.
         finished[node_id] = False
-        found = any([loops(target) for target in following[node_id]])
+        # Visit every branch before deciding: stopping early would report the rest as not connected.
+        results = [loops(target) for target in following[node_id]]
         finished[node_id] = True
-        return found
+        return any(results)
 
     if loops(start):
         report("The workflow contains a loop", None)

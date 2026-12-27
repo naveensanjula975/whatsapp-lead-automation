@@ -77,7 +77,8 @@ def parse_message(payload: dict[str, Any]) -> InboundMessage:
     message: dict[str, Any] = payload["message"]
     contact: dict[str, Any] = payload.get("contact") or {}
     kind = str(message.get("type", "unsupported"))
-    body: dict[str, Any] = message.get(kind) if isinstance(message.get(kind), dict) else {}
+    content = message.get(kind)
+    body: dict[str, Any] = content if isinstance(content, dict) else {}
     text = ""
     media_id = None
     match kind:

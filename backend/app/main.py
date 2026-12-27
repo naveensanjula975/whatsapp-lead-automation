@@ -18,6 +18,7 @@ from app.container import Container, build_container
 from app.core.errors import AppError, RetryableError
 from app.core.logging import configure_logging, get_logger
 from app.core.middleware import RequestContextMiddleware
+from app.core.monitoring import start_monitoring
 
 log = get_logger("api")
 PREFIX = "/api/v1"
@@ -105,9 +106,5 @@ def build_app() -> FastAPI:
 
     settings = get_settings()
     configure_logging(settings.log_level)
-    if settings.sentry_dsn:
-        sentry_sdk.init(
-            settings.sentry_dsn, environment=settings.environment, send_default_pii=False,
-            include_local_variables=False,
-        )
+    start_monitoring(settings.sentry_dsn, settings.environment)
     return create_app(build_container(settings, CeleryQueue()))

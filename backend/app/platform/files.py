@@ -92,6 +92,7 @@ class FirebaseFiles:
         if self._emulator_host:
             # In Docker the emulator has an internal host name that the user's browser cannot reach.
             return f"http://localhost:9199/{self._bucket.name}/{path}"
+        credentials: Any  # Only some credential types have the attributes used below.
         credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
         extra: dict[str, Any] = {}
         if not isinstance(credentials, Signing):

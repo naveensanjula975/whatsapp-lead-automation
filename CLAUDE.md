@@ -13,7 +13,7 @@ uv run ruff check . && uv run mypy app
 
 # frontend/
 npm run lint && npm run typecheck && npm test
-npm run test:rules                 # needs Java, port 8080 free
+npm run test:rules                 # needs Java 25, port 8080 free
 npm run test:e2e                   # needs the seeded Compose stack
 
 # root

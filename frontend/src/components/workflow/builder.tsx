@@ -150,7 +150,7 @@ export function WorkflowBuilder({ automation }: { automation: Automation }) {
             onNodeClick={(_, node) => setSelected(node.id)} onPaneClick={() => setSelected(null)}
             onNodesDelete={() => setSelected(null)}
             onBeforeDelete={({ nodes: removed }) => Promise.resolve(!removed.some((node) => node.type === "trigger"))}
-            colorMode={resolvedTheme === "dark" ? "dark" : "light"} fitView fitViewOptions={{ maxZoom: 1 }}
+            forceColorMode={resolvedTheme === "dark" ? "dark" : "light"} fitView fitViewOptions={{ maxZoom: 1 }}
           >
             <Background />
             <Controls showInteractive={false} />

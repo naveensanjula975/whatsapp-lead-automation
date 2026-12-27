@@ -10,8 +10,8 @@ import "./globals.css";
 const latin = Anek_Latin({ subsets: ["latin"], variable: "--font-anek", display: "swap" });
 const tamil = Anek_Tamil({ subsets: ["tamil"], variable: "--font-anek-tamil", display: "swap" });
 const sinhala = Noto_Sans_Sinhala({ subsets: ["sinhala"], variable: "--font-sinhala", display: "swap" });
-// Designed in Sri Lanka, with Latin, Sinhala and Tamil drawn as one family.
-const display = Stick_No_Bills({ subsets: ["latin", "sinhala", "tamil"], variable: "--font-stick", display: "swap" });
+// Designed in Sri Lanka. Google Fonts serves no Tamil subset, so Tamil headings use Anek Tamil.
+const display = Stick_No_Bills({ subsets: ["latin", "sinhala"], variable: "--font-stick", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "LeadFlow AI", template: "%s | LeadFlow AI" },

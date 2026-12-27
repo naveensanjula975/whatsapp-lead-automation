@@ -1,0 +1,373 @@
+diff --git a/backend/Dockerfile b/backend/Dockerfile
+index 3d8ae7a..2245e9e 100644
+--- a/backend/Dockerfile
++++ b/backend/Dockerfile
+@@ -1,5 +1,5 @@
+ # One image for the API, the worker and Beat. Only the command differs.
+-FROM python:3.12-slim
++FROM python:3.15-slim
+ 
+ COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /bin/uv
+ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1 PATH="/app/.venv/bin:$PATH"
+diff --git a/backend/app/container.py b/backend/app/container.py
+index 9b01fb3..5364af2 100644
+--- a/backend/app/container.py
++++ b/backend/app/container.py
+@@ -5,7 +5,8 @@ from dataclasses import dataclass
+ from functools import cached_property
+ 
+ import firebase_admin
+-from google.cloud import firestore, storage
++import google.cloud.storage as storage
++from google.cloud import firestore
+ 
+ from app.config import Settings
+ from app.core.util import Clock, utc_now
+diff --git a/backend/app/core/logging.py b/backend/app/core/logging.py
+index e423c02..04458f0 100644
+--- a/backend/app/core/logging.py
++++ b/backend/app/core/logging.py
+@@ -38,6 +38,12 @@ def _add_severity(_: Any, __: str, event: MutableMapping[str, Any]) -> MutableMa
+     return event
+ 
+ 
++def _name_logger(_: Any, __: str, event: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
++    if "logger_name" in event:
++        event["logger"] = event.pop("logger_name")
++    return event
++
++
+ def configure_logging(level: str) -> None:
+     logging.basicConfig(level=level, format="%(message)s")
+     # HTTPX logs full URLs at INFO, which can carry query credentials.
+@@ -47,6 +53,7 @@ def configure_logging(level: str) -> None:
+             structlog.contextvars.merge_contextvars,
+             structlog.processors.add_log_level,
+             _add_severity,
++            _name_logger,
+             structlog.processors.TimeStamper(fmt="iso", utc=True),
+             structlog.processors.format_exc_info,
+             _redact_processor,
+@@ -59,4 +66,5 @@ def configure_logging(level: str) -> None:
+ 
+ 
+ def get_logger(name: str) -> Any:
+-    return structlog.get_logger(logger=name)
++    # `logger` is a parameter of structlog's own functions, so the name travels under another key.
++    return structlog.get_logger(logger_name=name)
+diff --git a/backend/app/modules/automation/scheduler.py b/backend/app/modules/automation/scheduler.py
+index a49ab46..8bd2c1d 100644
+--- a/backend/app/modules/automation/scheduler.py
++++ b/backend/app/modules/automation/scheduler.py
+@@ -1,5 +1,6 @@
+ """Durable scheduled follow-ups, stored in Firestore and polled by Celery Beat (ADR-0004)."""
+ 
++from contextlib import suppress
+ from datetime import datetime, timedelta
+ from typing import Literal
+ 
+@@ -40,10 +41,9 @@ class FollowupScheduler:
+ 
+     def schedule(self, task: ScheduledTask, key: str) -> ScheduledTask:
+         task.id = stable_id("followup", key)
+-        try:
++        # The document exists already when the same automation step ran before this retry.
++        with suppress(DocumentExists):
+             self._store.create(doc_path(COLLECTION, task.id), plain(task))
+-        except DocumentExists:
+-            pass  # The same automation step ran before this retry.
+         return task
+ 
+     def due(self, limit: int = 200) -> list[ScheduledTask]:
+diff --git a/backend/app/modules/automation/validation.py b/backend/app/modules/automation/validation.py
+index bb4df5b..d1b5bf3 100644
+--- a/backend/app/modules/automation/validation.py
++++ b/backend/app/modules/automation/validation.py
+@@ -92,9 +92,10 @@ def _check_paths(graph: Graph, start: str, report: Report) -> None:
+         if node_id in finished:
+             return not finished[node_id]  # Unfinished means it is on the current path.
+         finished[node_id] = False
+-        found = any([loops(target) for target in following[node_id]])
++        # Visit every branch before deciding: stopping early would report the rest as not connected.
++        results = [loops(target) for target in following[node_id]]
+         finished[node_id] = True
+-        return found
++        return any(results)
+ 
+     if loops(start):
+         report("The workflow contains a loop", None)
+diff --git a/backend/app/modules/knowledge/service.py b/backend/app/modules/knowledge/service.py
+index 2b68410..0e0e182 100644
+--- a/backend/app/modules/knowledge/service.py
++++ b/backend/app/modules/knowledge/service.py
+@@ -19,7 +19,7 @@ from app.modules.knowledge.fetch import check_url, fetch_page
+ from app.modules.knowledge.index import Chunk, Match, VectorIndex
+ from app.platform.files import FileStorage, validate_upload
+ from app.platform.queue import TaskQueue
+-from app.platform.repository import ListPage, TenantEntity, TenantRepository
++from app.platform.repository import ListPage, Rows, TenantEntity, TenantRepository
+ from app.platform.store import DocumentStore
+ 
+ CHUNK_CHARS = 1200
+@@ -223,7 +223,7 @@ class KnowledgeService:
+     def fail(self, business_id: str, document_id: str, reason: str) -> None:
+         self.documents.patch(business_id, document_id, {"status": "failed", "error": reason[:300]})
+ 
+-    def search(self, business_id: str, query: str, limit: int = 5) -> list[Match]:
++    def search(self, business_id: str, query: str, limit: int = 5) -> Rows[Match]:
+         if not query.strip():
+             return []
+         result = self._embedder.embed([query[:2000]])
+diff --git a/backend/app/modules/messaging/webhooks.py b/backend/app/modules/messaging/webhooks.py
+index 1d629ce..af1d4b4 100644
+--- a/backend/app/modules/messaging/webhooks.py
++++ b/backend/app/modules/messaging/webhooks.py
+@@ -77,7 +77,8 @@ def parse_message(payload: dict[str, Any]) -> InboundMessage:
+     message: dict[str, Any] = payload["message"]
+     contact: dict[str, Any] = payload.get("contact") or {}
+     kind = str(message.get("type", "unsupported"))
+-    body: dict[str, Any] = message.get(kind) if isinstance(message.get(kind), dict) else {}
++    content = message.get(kind)
++    body: dict[str, Any] = content if isinstance(content, dict) else {}
+     text = ""
+     media_id = None
+     match kind:
+diff --git a/backend/app/platform/files.py b/backend/app/platform/files.py
+index 27a22b8..0f76290 100644
+--- a/backend/app/platform/files.py
++++ b/backend/app/platform/files.py
+@@ -92,6 +92,7 @@ class FirebaseFiles:
+         if self._emulator_host:
+             # In Docker the emulator has an internal host name that the user's browser cannot reach.
+             return f"http://localhost:9199/{self._bucket.name}/{path}"
++        credentials: Any  # Only some credential types have the attributes used below.
+         credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+         extra: dict[str, Any] = {}
+         if not isinstance(credentials, Signing):
+diff --git a/backend/app/platform/repository.py b/backend/app/platform/repository.py
+index 334dd61..f47d374 100644
+--- a/backend/app/platform/repository.py
++++ b/backend/app/platform/repository.py
+@@ -11,7 +11,6 @@ from app.core.errors import NotFound
+ from app.core.util import new_id, utc_now
+ from app.platform.store import Data, DocumentMissing, DocumentStore, Filter, doc_path
+ 
+-
+ # `TenantRepository.list` hides the builtin inside the class body, so signatures use this alias.
+ type Rows[T] = list[T]
+ 
+diff --git a/backend/pyproject.toml b/backend/pyproject.toml
+index 542d39c..3e0d321 100644
+--- a/backend/pyproject.toml
++++ b/backend/pyproject.toml
+@@ -12,7 +12,7 @@ dependencies = [
+   "firebase-admin>=6.6",
+   "google-cloud-firestore>=2.19",
+   "httpx>=0.27,<1",
+-  "openai>=2,<3",
++  "openai>=2,<4",
+   "pydantic[email]>=2.10,<3",
+   "pydantic-settings>=2.7,<3",
+   "pypdf>=5",
+diff --git a/backend/scripts/seed.py b/backend/scripts/seed.py
+index 3935663..512404c 100644
+--- a/backend/scripts/seed.py
++++ b/backend/scripts/seed.py
+@@ -33,6 +33,7 @@ from scripts.payloads import ad_referral, text_message
+ PHONE_NUMBER_ID = "100000000000001"
+ WABA_ID = "200000000000001"
+ PASSWORD = "demo-password"  # noqa: S105 - emulator accounts only
++SIMULATED_TOKEN = "simulated-access-token"  # noqa: S105 - never sent anywhere
+ ACCOUNTS = [
+     ("owner@demo.example", "Demo Owner", Role.OWNER),
+     ("manager@demo.example", "Demo Manager", Role.MANAGER),
+@@ -108,7 +109,9 @@ def main() -> None:
+     business = c.businesses.create(owner, BusinessCreate(name="Ceylon Threads (Demo)", industry="retail"))
+     ctx = TenantContext(business_id=business.id, uid=owner.uid, role=Role.OWNER, email=owner_email)
+     c.businesses.patch(business.id, {"is_demo": True})
+-    c.billing.update_subscription(business.id, limit_overrides={}, feature_flags={"lead_forms": True, "website_import": True})
++    c.billing.update_subscription(
++        business.id, limit_overrides={}, feature_flags={"lead_forms": True, "website_import": True}
++    )
+     c.businesses.update(
+         ctx,
+         BusinessUpdate(
+@@ -129,9 +132,9 @@ def main() -> None:
+         c.adapters.store.set(membership_path(business.id, uid), plain(member))
+ 
+     c.channels.connect(
+-        ctx, NumberConnect(phone_number_id=PHONE_NUMBER_ID, waba_id=WABA_ID, access_token="simulated-access-token")
++        ctx, NumberConnect(phone_number_id=PHONE_NUMBER_ID, waba_id=WABA_ID, access_token=SIMULATED_TOKEN)
+     )
+-    c.campaigns.connect(ctx, MarketingConnect(access_token="simulated-access-token", page_id="300000000000001"))
++    c.campaigns.connect(ctx, MarketingConnect(access_token=SIMULATED_TOKEN, page_id="300000000000001"))
+     template = c.channels.templates.create(
+         MessageTemplate(
+             id="demo_followup", business_id=business.id, name="order_help", language="en", category="UTILITY",
+@@ -167,9 +170,15 @@ def main() -> None:
+         automation(
+             "Follow up quiet leads", {"trigger": "message_received"},
+             [
+-                {"kind": "schedule_followup", "delay_minutes": 120, "text": "Is there anything else you would like to know?"},
++                {
++                    "kind": "schedule_followup", "delay_minutes": 120,
++                    "text": "Is there anything else you would like to know?",
++                },
+                 {"kind": "schedule_followup", "delay_minutes": 1440, "template_id": template.id},
+-                {"kind": "schedule_followup", "delay_minutes": 4320, "template_id": template.id, "only_interested": True},
++                {
++                    "kind": "schedule_followup", "delay_minutes": 4320, "template_id": template.id,
++                    "only_interested": True,
++                },
+             ],
+         ),
+         automation(
+@@ -206,7 +215,9 @@ def main() -> None:
+             OrderCreate(
+                 customer_id=buyer.id, delivery_fee_minor=40000, payment_method="Cash on delivery",
+                 items=[CartItem(product_id=shirt.id, variant_id=shirt.variants[1].id, quantity=2)],
+-                delivery=DeliveryDetails(recipient=buyer.name, phone="94700000001", address="1 Synthetic Road, Colombo"),
++                delivery=DeliveryDetails(
++                    recipient=buyer.name, phone="94700000001", address="1 Synthetic Road, Colombo"
++                ),
+             ),
+         )
+         c.catalog.update_order(ctx, order.id, OrderUpdate(status=OrderStatus.CONFIRMED))
+diff --git a/backend/tests/test_ai.py b/backend/tests/test_ai.py
+index 62fcedf..c5fe8fa 100644
+--- a/backend/tests/test_ai.py
++++ b/backend/tests/test_ai.py
+@@ -98,7 +98,10 @@ def test_injected_product_ids_and_details_do_not_change_records(world):
+     business, ctx = world.business()
+     product = world.product(ctx)
+     world.model.scripted = [
+-        answer(product_ids=[product.id, "made-up"], customer_details={"name": "Hacker", "email": None, "location": None})
++        answer(
++            product_ids=[product.id, "made-up"],
++            customer_details={"name": "Hacker", "email": None, "location": None},
++        )
+     ]
+     world.receive("Tell me about the linen shirt")
+     lead = world.c.crm.leads.list(business.id).items[0]
+@@ -258,7 +261,8 @@ def test_import_rejects_unsafe_urls(url):
+ 
+ 
+ @pytest.mark.parametrize(
+-    "address", ["127.0.0.1", "10.0.0.5", "169.254.169.254", "::1", "::ffff:10.0.0.1", "0.0.0.0", "100.64.0.1"]
++    "address",
++    ["127.0.0.1", "10.0.0.5", "169.254.169.254", "::1", "::ffff:10.0.0.1", "0.0.0.0", "100.64.0.1"],  # noqa: S104
+ )
+ def test_import_rejects_private_addresses(monkeypatch, address):
+     monkeypatch.setattr("socket.getaddrinfo", lambda *a, **k: [(0, 0, 0, "", (address, 443))])
+diff --git a/backend/tests/test_automation.py b/backend/tests/test_automation.py
+index e423af7..32c254c 100644
+--- a/backend/tests/test_automation.py
++++ b/backend/tests/test_automation.py
+@@ -57,7 +57,10 @@ CLOSED = replace(OPEN, last_inbound_at=START - timedelta(hours=25))
+         (replace(CLOSED, is_template=True, template=template(status=TemplateStatus.PAUSED)), "template_not_approved"),
+         (replace(CLOSED, is_template=True, template=template(), consent=ConsentStatus.UNKNOWN), "consent_required"),
+         (replace(OPEN, is_template=True, template=template(category="MARKETING")), "marketing_opt_in_required"),
+-        (replace(OPEN, is_template=True, template=template(category="MARKETING"), consent=ConsentStatus.OPTED_IN), None),
++        (
++            replace(OPEN, is_template=True, template=template(category="MARKETING"), consent=ConsentStatus.OPTED_IN),
++            None,
++        ),
+         (
+             replace(OPEN, is_template=True, template=template(category="MARKETING"),
+                     consent=ConsentStatus.OPTED_IN, marketing_last_week=2),
+diff --git a/firebase/emulators.Dockerfile b/firebase/emulators.Dockerfile
+index bd0891d..5ca7960 100644
+--- a/firebase/emulators.Dockerfile
++++ b/firebase/emulators.Dockerfile
+@@ -1,5 +1,5 @@
+ # Firebase emulators for local development only. They have no access control.
+-FROM node:22-bookworm-slim
++FROM node:26-bookworm-slim
+ RUN apt-get update \
+   && apt-get install --yes --no-install-recommends openjdk-17-jre-headless \
+   && rm -rf /var/lib/apt/lists/*
+diff --git a/frontend/Dockerfile b/frontend/Dockerfile
+index ff397bd..2bcf5cc 100644
+--- a/frontend/Dockerfile
++++ b/frontend/Dockerfile
+@@ -1,10 +1,10 @@
+-FROM node:22-alpine AS dependencies
++FROM node:26-alpine AS dependencies
+ WORKDIR /app
+ COPY package.json package-lock.json* ./
+ # Commit package-lock.json, so every build installs the same versions.
+ RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+ 
+-FROM node:22-alpine AS build
++FROM node:26-alpine AS build
+ WORKDIR /app
+ # Next.js writes these public values into the browser bundle, so each environment needs its own build.
+ ARG NEXT_PUBLIC_API_URL
+@@ -26,7 +26,7 @@ COPY --from=dependencies /app/node_modules ./node_modules
+ COPY . .
+ RUN npm run build
+ 
+-FROM node:22-alpine
++FROM node:26-alpine
+ WORKDIR /app
+ ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 NEXT_TELEMETRY_DISABLED=1
+ COPY --from=build --chown=node:node /app/.next/standalone ./
+diff --git a/frontend/package.json b/frontend/package.json
+index 34c509c..f507c41 100644
+--- a/frontend/package.json
++++ b/frontend/package.json
+@@ -18,11 +18,11 @@
+   "dependencies": {
+     "@hookform/resolvers": "^5.0.0",
+     "@tanstack/react-query": "^5.60.0",
+-    "@xyflow/react": "^12.3.0",
++    "@xyflow/react": "^13.1.0",
+     "class-variance-authority": "^0.7.1",
+     "clsx": "^2.1.1",
+-    "firebase": "^12.0.0",
+-    "lucide-react": "^0.546.0",
++    "firebase": "^13.5.1",
++    "lucide-react": "^1.96.0",
+     "next": "^16.0.0",
+     "next-themes": "^0.4.4",
+     "radix-ui": "^1.4.0",
+@@ -45,9 +45,9 @@
+     "@types/react": "^19.2.0",
+     "@types/react-dom": "^19.2.0",
+     "@vitejs/plugin-react": "^5.0.0",
+-    "eslint": "^9.20.0",
++    "eslint": "^10.17.0",
+     "eslint-config-next": "^16.0.0",
+-    "firebase-tools": "^14.0.0",
++    "firebase-tools": "^16.0.1",
+     "jsdom": "^26.0.0",
+     "openapi-typescript": "^7.6.0",
+     "tailwindcss": "^4.1.0",
+diff --git a/frontend/src/app/globals.css b/frontend/src/app/globals.css
+index bae679e..7a7ec1a 100644
+--- a/frontend/src/app/globals.css
++++ b/frontend/src/app/globals.css
+@@ -94,7 +94,7 @@
+   --color-ring: var(--ring);
+   --color-chart-surface: var(--chart-surface);
+   --font-sans: var(--font-anek), var(--font-anek-tamil), var(--font-sinhala), system-ui, sans-serif;
+-  --font-display: var(--font-stick), var(--font-anek), sans-serif;
++  --font-display: var(--font-stick), var(--font-anek), var(--font-anek-tamil), sans-serif;
+ }
+ 
+ @layer base {
+diff --git a/frontend/src/app/layout.tsx b/frontend/src/app/layout.tsx
+index 3952625..d78bae0 100644
+--- a/frontend/src/app/layout.tsx
++++ b/frontend/src/app/layout.tsx
+@@ -10,8 +10,8 @@ import "./globals.css";
+ const latin = Anek_Latin({ subsets: ["latin"], variable: "--font-anek", display: "swap" });
+ const tamil = Anek_Tamil({ subsets: ["tamil"], variable: "--font-anek-tamil", display: "swap" });
+ const sinhala = Noto_Sans_Sinhala({ subsets: ["sinhala"], variable: "--font-sinhala", display: "swap" });
+-// Designed in Sri Lanka, with Latin, Sinhala and Tamil drawn as one family.
+-const display = Stick_No_Bills({ subsets: ["latin", "sinhala", "tamil"], variable: "--font-stick", display: "swap" });
++// Designed in Sri Lanka. Google Fonts serves no Tamil subset, so Tamil headings use Anek Tamil.
++const display = Stick_No_Bills({ subsets: ["latin", "sinhala"], variable: "--font-stick", display: "swap" });
+ 
+ export const metadata: Metadata = {
+   title: { default: "LeadFlow AI", template: "%s | LeadFlow AI" },

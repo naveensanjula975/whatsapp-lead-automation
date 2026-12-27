@@ -31,9 +31,6 @@ jobs:
           step pytest uv run pytest -q --cov=app
           step audit uv run pip-audit
           cp uv.lock "$out/" || true
-          sp="$(echo .venv/lib/python*/site-packages)"
-          cp "$sp/sentry_sdk/consts.py" "$out/sentry_consts.txt" || true
-          grep -rn "local_variables\|send_default_pii\|data_collection" "$sp/sentry_sdk" --include=*.py | head -80 > "$out/sentry_grep.txt" || true
       - uses: actions/upload-artifact@v4
         with: { name: "be-${{ matrix.python }}", path: "${{ runner.temp }}/out" }
 
@@ -50,9 +47,6 @@ jobs:
           git -C .. apply .github/workflows/probe.patch
           out="$RUNNER_TEMP/out/fe"; mkdir -p "$out"
           step() { n="$1"; shift; if "$@" > "$out/$n.log" 2>&1; then r=ok; else r=FAIL; fi; echo "$n $r" | tee -a "$out/summary.txt"; }
-          npm view @firebase/rules-unit-testing version peerDependencies > "$out/rut.txt" 2>&1 || true
-          rut="$(npm view @firebase/rules-unit-testing version)"
-          npm pkg set "devDependencies.@firebase/rules-unit-testing=^$rut"
           step install npm install
           step ci npm ci
           step lint npm run lint
@@ -62,10 +56,6 @@ jobs:
           step build npm run build
           step rules npm run test:rules
           cp package.json package-lock.json "$out/" || true
-          mkdir -p "$out/xyflow"
-          cp -r node_modules/@xyflow/react/dist/esm/types "$out/xyflow/types" || true
-          cp node_modules/@xyflow/react/{package.json,README.md,CHANGELOG.md} "$out/xyflow/" || true
-          grep -rhoiE ".{0,80}(colorMode|color-mode|\.dark).{0,80}" node_modules/@xyflow/react/dist --include=*.d.ts --include=*.css | sort -u | head -60 > "$out/xyflow/dark.txt" || true
           rm -rf node_modules
           step ci_npm10 npx --yes npm@10 ci
       - uses: actions/upload-artifact@v4
@@ -80,7 +70,6 @@ jobs:
         with: { node-version: 26 }
       - run: |
           git apply .github/workflows/probe.patch
-          (cd frontend && npm pkg set "devDependencies.@firebase/rules-unit-testing=^$(npm view @firebase/rules-unit-testing version)")
           out="$RUNNER_TEMP/out/e2e"; mkdir -p "$out"
           step() { n="$1"; shift; if "$@" > "$out/$n.log" 2>&1; then r=ok; else r=FAIL; fi; echo "$n $r" | tee -a "$out/summary.txt"; }
           step up docker compose up --build --detach --wait --wait-timeout 300

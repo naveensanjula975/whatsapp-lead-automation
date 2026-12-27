@@ -1,3 +1,127 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 92624be..7ccbf58 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -18,9 +18,9 @@ jobs:
+     runs-on: ubuntu-latest
+     defaults: { run: { working-directory: backend } }
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@v7
+       - uses: astral-sh/setup-uv@v6
+-        with: { python-version: "3.12" }
++        with: { python-version: "3.15" }
+       - run: uv sync --locked
+       - run: uv run ruff check .
+       - run: uv run mypy app
+@@ -31,9 +31,9 @@ jobs:
+     runs-on: ubuntu-latest
+     defaults: { run: { working-directory: frontend } }
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@v7
+       - uses: actions/setup-node@v4
+-        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
++        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
+       - run: npm ci
+       - run: npm run lint
+       - run: npm run typecheck
+@@ -45,11 +45,11 @@ jobs:
+     runs-on: ubuntu-latest
+     defaults: { run: { working-directory: frontend } }
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@v7
+       - uses: actions/setup-node@v4
+-        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
++        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
+       - uses: actions/setup-java@v4
+-        with: { distribution: temurin, java-version: 21 }
++        with: { distribution: temurin, java-version: 25 }
+       - run: npm ci
+       - run: npm run test:rules
+ 
+@@ -59,9 +59,9 @@ jobs:
+     runs-on: ubuntu-latest
+     timeout-minutes: 30
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@v7
+       - uses: actions/setup-node@v4
+-        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
++        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
+       - run: docker compose up --build --detach --wait --wait-timeout 300
+       - run: docker compose run --rm seed
+       - run: npm ci
+@@ -73,5 +73,5 @@ jobs:
+       - if: failure()
+         run: docker compose logs --no-color api worker beat emulators
+       - if: failure()
+-        uses: actions/upload-artifact@v4
++        uses: actions/upload-artifact@v7
+         with: { name: playwright-report, path: frontend/playwright-report }
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index 7cf004a..22f7976 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -31,7 +31,7 @@ jobs:
+       IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/leadflow/backend:${{ github.sha }}
+       ENV_FILE: deploy/${{ inputs.environment }}.env.yaml
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@v7
+ 
+       # Runs before anything signs in to Google Cloud.
+       - name: Check that this commit may be deployed
+@@ -50,11 +50,11 @@ jobs:
+           TARGET: ${{ inputs.environment }}
+           GH_TOKEN: ${{ github.token }}
+ 
+-      - uses: google-github-actions/auth@v2
++      - uses: google-github-actions/auth@v3
+         with:
+           workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
+           service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
+-      - uses: google-github-actions/setup-gcloud@v2
++      - uses: google-github-actions/setup-gcloud@v3
+ 
+       - name: Build and push the image
+         run: |
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 4a6c89a..33512d6 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -13,7 +13,7 @@ uv run ruff check . && uv run mypy app
+ 
+ # frontend/
+ npm run lint && npm run typecheck && npm test
+-npm run test:rules                 # needs Java, port 8080 free
++npm run test:rules                 # needs Java 25, port 8080 free
+ npm run test:e2e                   # needs the seeded Compose stack
+ 
+ # root
+diff --git a/README.md b/README.md
+index 59353bd..1dd7a3d 100644
+--- a/README.md
++++ b/README.md
+@@ -51,7 +51,7 @@ docker compose run --rm seed python -m scripts.simulate_webhook \
+ 
+ ## Start without Docker
+ 
+-You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.12), Node 22 or later, Java, and Redis.
++You need [uv](https://docs.astral.sh/uv/) (it installs Python), Node 22 or later, Java, and Redis. The Firestore rules tests need Java 25.
+ 
+ ```sh
+ cp .env.example .env
+@@ -75,7 +75,7 @@ Add the data with `cd backend && uv run --env-file ../.env python -m scripts.see
+ 
+ `--env-file` matters: Google's libraries read the emulator addresses from real environment variables, not from `.env`.
+ 
+-The first runs create `backend/uv.lock` and `frontend/package-lock.json`. Commit both, because CI needs them.
++`backend/uv.lock` and `frontend/package-lock.json` pin every version. Commit them whenever dependencies change, because CI needs them.
+ 
+ ## Configuration
+ 
 diff --git a/backend/Dockerfile b/backend/Dockerfile
 index 3d8ae7a..2245e9e 100644
 --- a/backend/Dockerfile
@@ -55,6 +179,64 @@ index e423c02..04458f0 100644
 -    return structlog.get_logger(logger=name)
 +    # `logger` is a parameter of structlog's own functions, so the name travels under another key.
 +    return structlog.get_logger(logger_name=name)
+diff --git a/backend/app/core/monitoring.py b/backend/app/core/monitoring.py
+new file mode 100644
+index 0000000..6a37b9c
+--- /dev/null
++++ b/backend/app/core/monitoring.py
+@@ -0,0 +1,29 @@
++"""Error monitoring. The API and the worker share these settings, so neither can send more than the other."""
++
++from typing import TYPE_CHECKING
++
++import sentry_sdk
++
++if TYPE_CHECKING:
++    from sentry_sdk._types import DataCollectionUserOptions
++
++# Sentry 3 collects all of these unless told not to. Customer messages, phone numbers and tokens
++# pass through requests, AI calls and local variables, so every category is off.
++DATA_COLLECTION: "DataCollectionUserOptions" = {
++    "user_info": False,
++    "cookies": {"mode": "off"},
++    "http_headers": {"request": {"mode": "off"}},
++    "http_bodies": [],
++    "url_query_params": {"mode": "off"},
++    "graphql": {"document": False, "variables": False},
++    "gen_ai": {"inputs": False, "outputs": False},
++    "mcp": {"inputs": False, "outputs": False},
++    "database_query_data": False,
++    "queues": False,
++    "stack_frame_variables": False,
++}
++
++
++def start_monitoring(dsn: str | None, environment: str) -> None:
++    if dsn:
++        sentry_sdk.init(dsn, environment=environment, data_collection=DATA_COLLECTION)
+diff --git a/backend/app/main.py b/backend/app/main.py
+index 82115d9..981f3bd 100644
+--- a/backend/app/main.py
++++ b/backend/app/main.py
+@@ -18,6 +18,7 @@ from app.container import Container, build_container
+ from app.core.errors import AppError, RetryableError
+ from app.core.logging import configure_logging, get_logger
+ from app.core.middleware import RequestContextMiddleware
++from app.core.monitoring import start_monitoring
+ 
+ log = get_logger("api")
+ PREFIX = "/api/v1"
+@@ -105,9 +106,5 @@ def build_app() -> FastAPI:
+ 
+     settings = get_settings()
+     configure_logging(settings.log_level)
+-    if settings.sentry_dsn:
+-        sentry_sdk.init(
+-            settings.sentry_dsn, environment=settings.environment, send_default_pii=False,
+-            include_local_variables=False,
+-        )
++    start_monitoring(settings.sentry_dsn, settings.environment)
+     return create_app(build_container(settings, CeleryQueue()))
 diff --git a/backend/app/modules/automation/scheduler.py b/backend/app/modules/automation/scheduler.py
 index a49ab46..8bd2c1d 100644
 --- a/backend/app/modules/automation/scheduler.py
@@ -144,6 +326,20 @@ index 27a22b8..0f76290 100644
          credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
          extra: dict[str, Any] = {}
          if not isinstance(credentials, Signing):
+diff --git a/backend/app/platform/firestore_store.py b/backend/app/platform/firestore_store.py
+index e34bf20..53ac15f 100644
+--- a/backend/app/platform/firestore_store.py
++++ b/backend/app/platform/firestore_store.py
+@@ -64,8 +64,7 @@ class FirestoreStore:
+     def _filtered(self, collection: str, filters: Sequence[Filter]) -> Any:
+         query: Any = self.client.collection(collection)
+         for condition in filters:
+-            op = "array-contains" if condition.op == "array_contains" else condition.op
+-            query = query.where(filter=FieldFilter(condition.field, op, condition.value))
++            query = query.where(filter=FieldFilter(condition.field, condition.op, condition.value))
+         return query
+ 
+     def query(
 diff --git a/backend/app/platform/repository.py b/backend/app/platform/repository.py
 index 334dd61..f47d374 100644
 --- a/backend/app/platform/repository.py
@@ -156,11 +352,36 @@ index 334dd61..f47d374 100644
  # `TenantRepository.list` hides the builtin inside the class body, so signatures use this alias.
  type Rows[T] = list[T]
  
+diff --git a/backend/app/worker/celery_app.py b/backend/app/worker/celery_app.py
+index 023f174..b86a3a4 100644
+--- a/backend/app/worker/celery_app.py
++++ b/backend/app/worker/celery_app.py
+@@ -12,6 +12,7 @@ from app.config import get_settings
+ from app.container import Container, build_container
+ from app.core.errors import AppError, RetryableError
+ from app.core.logging import configure_logging
++from app.core.monitoring import start_monitoring
+ from app.platform.queue import backoff_seconds
+ from app.worker.handlers import dead_letter, run_task
+ 
+@@ -66,11 +67,7 @@ def _configure_logging(**_: Any) -> None:
+ def _start_process(**_: Any) -> None:
+     # Clients hold sockets, so each forked process builds its own.
+     worker_container.cache_clear()
+-    if settings.sentry_dsn:
+-        sentry_sdk.init(
+-            settings.sentry_dsn, environment=settings.environment, send_default_pii=False,
+-            include_local_variables=False,
+-        )
++    start_monitoring(settings.sentry_dsn, settings.environment)
+ 
+ 
+ @celery_app.task(bind=True, name="leadflow.run", max_retries=settings.max_task_retries)
 diff --git a/backend/pyproject.toml b/backend/pyproject.toml
-index 542d39c..3e0d321 100644
+index 542d39c..49fa228 100644
 --- a/backend/pyproject.toml
 +++ b/backend/pyproject.toml
-@@ -12,7 +12,7 @@ dependencies = [
+@@ -12,13 +12,13 @@ dependencies = [
    "firebase-admin>=6.6",
    "google-cloud-firestore>=2.19",
    "httpx>=0.27,<1",
@@ -169,6 +390,13 @@ index 542d39c..3e0d321 100644
    "pydantic[email]>=2.10,<3",
    "pydantic-settings>=2.7,<3",
    "pypdf>=5",
+   "python-multipart>=0.0.20",
+   "redis>=5.2",
+-  "sentry-sdk>=2.20",
++  "sentry-sdk>=3",
+   "structlog>=25",
+   "tzdata>=2025.1",
+   "uvicorn[standard]>=0.34",
 diff --git a/backend/scripts/seed.py b/backend/scripts/seed.py
 index 3935663..512404c 100644
 --- a/backend/scripts/seed.py
@@ -275,6 +503,53 @@ index e423af7..32c254c 100644
          (
              replace(OPEN, is_template=True, template=template(category="MARKETING"),
                      consent=ConsentStatus.OPTED_IN, marketing_last_week=2),
+diff --git a/backend/tests/test_platform.py b/backend/tests/test_platform.py
+new file mode 100644
+index 0000000..dda0ef0
+--- /dev/null
++++ b/backend/tests/test_platform.py
+@@ -0,0 +1,41 @@
++"""Settings of external libraries that the in-memory adapters cannot check."""
++
++from typing import get_args
++
++import pytest
++import sentry_sdk
++from google.auth.credentials import AnonymousCredentials
++from google.cloud import firestore
++
++from app.core.monitoring import DATA_COLLECTION
++from app.platform.firestore_store import FirestoreStore
++from app.platform.store import Filter, Op
++
++
++@pytest.mark.parametrize("op", get_args(Op.__value__))
++def test_firestore_accepts_every_filter_operator(op):
++    store = FirestoreStore(firestore.Client(project="demo-leadflow", credentials=AnonymousCredentials()))
++    value = ["a"] if op == "in" else "a"
++    assert store._filtered("leads", [Filter("tags", op, value)]) is not None
++
++
++def test_error_reports_leave_out_local_variables():
++    reports = []
++
++    def keep(event, _hint):
++        reports.append(event)  # Returning nothing also stops the event from being sent.
++
++    client = sentry_sdk.Client(
++        "https://key@sentry.invalid/1", data_collection=DATA_COLLECTION, before_send=keep, default_integrations=False,
++        auto_enabling_integrations=False,
++    )
++    with sentry_sdk.isolation_scope() as scope:
++        scope.set_client(client)
++        try:
++            message_text = "-".join(["private", "words"])  # Joined, so the source line does not contain it.
++            raise RuntimeError(len(message_text))
++        except RuntimeError as exc:
++            scope.capture_exception(exc)
++
++    assert len(reports) == 1
++    assert "private-words" not in repr(reports)
 diff --git a/firebase/emulators.Dockerfile b/firebase/emulators.Dockerfile
 index bd0891d..5ca7960 100644
 --- a/firebase/emulators.Dockerfile
@@ -313,7 +588,7 @@ index ff397bd..2bcf5cc 100644
  ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 NEXT_TELEMETRY_DISABLED=1
  COPY --from=build --chown=node:node /app/.next/standalone ./
 diff --git a/frontend/package.json b/frontend/package.json
-index 34c509c..f507c41 100644
+index 34c509c..929fbe1 100644
 --- a/frontend/package.json
 +++ b/frontend/package.json
 @@ -18,11 +18,11 @@
@@ -331,6 +606,15 @@ index 34c509c..f507c41 100644
      "next": "^16.0.0",
      "next-themes": "^0.4.4",
      "radix-ui": "^1.4.0",
+@@ -35,7 +35,7 @@
+     "zod": "^4.0.0"
+   },
+   "devDependencies": {
+-    "@firebase/rules-unit-testing": "^5.0.0",
++    "@firebase/rules-unit-testing": "^6.0.0",
+     "@playwright/test": "^1.50.0",
+     "@tailwindcss/postcss": "^4.1.0",
+     "@testing-library/jest-dom": "^6.6.0",
 @@ -45,9 +45,9 @@
      "@types/react": "^19.2.0",
      "@types/react-dom": "^19.2.0",
@@ -371,3 +655,16 @@ index 3952625..d78bae0 100644
  
  export const metadata: Metadata = {
    title: { default: "LeadFlow AI", template: "%s | LeadFlow AI" },
+diff --git a/frontend/src/components/workflow/builder.tsx b/frontend/src/components/workflow/builder.tsx
+index 210b061..80be46f 100644
+--- a/frontend/src/components/workflow/builder.tsx
++++ b/frontend/src/components/workflow/builder.tsx
+@@ -150,7 +150,7 @@ export function WorkflowBuilder({ automation }: { automation: Automation }) {
+             onNodeClick={(_, node) => setSelected(node.id)} onPaneClick={() => setSelected(null)}
+             onNodesDelete={() => setSelected(null)}
+             onBeforeDelete={({ nodes: removed }) => Promise.resolve(!removed.some((node) => node.type === "trigger"))}
+-            colorMode={resolvedTheme === "dark" ? "dark" : "light"} fitView fitViewOptions={{ maxZoom: 1 }}
++            forceColorMode={resolvedTheme === "dark" ? "dark" : "light"} fitView fitViewOptions={{ maxZoom: 1 }}
+           >
+             <Background />
+             <Controls showInteractive={false} />

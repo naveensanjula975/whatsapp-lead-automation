@@ -57,6 +57,15 @@ export async function requestPasswordReset(email: string) {
 
 /** Only paths inside this site, so a crafted link cannot send people elsewhere after sign-in. */
 export function safeNext(value: string | null) {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/app";
-  return value;
+  if (!value?.startsWith("/")) return "/app";
+  try {
+    // Parse as the browser will: it drops tabs and newlines, and reads a backslash as a slash.
+    const base = "https://internal.invalid";
+    const url = new URL(value, base);
+    // Removing dot segments can leave "//host", which would be another site.
+    if (url.origin !== base || url.pathname.startsWith("//")) return "/app";
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return "/app";
+  }
 }

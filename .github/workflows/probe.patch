@@ -378,15 +378,16 @@ index 023f174..b86a3a4 100644
  
  @celery_app.task(bind=True, name="leadflow.run", max_retries=settings.max_task_retries)
 diff --git a/backend/pyproject.toml b/backend/pyproject.toml
-index 542d39c..49fa228 100644
+index 542d39c..c8f3d20 100644
 --- a/backend/pyproject.toml
 +++ b/backend/pyproject.toml
-@@ -12,13 +12,13 @@ dependencies = [
+@@ -12,13 +12,14 @@ dependencies = [
    "firebase-admin>=6.6",
    "google-cloud-firestore>=2.19",
    "httpx>=0.27,<1",
 -  "openai>=2,<3",
 +  "openai>=2,<4",
++  "packaging>=24", # Celery's Redis transport imports it without declaring it.
    "pydantic[email]>=2.10,<3",
    "pydantic-settings>=2.7,<3",
    "pypdf>=5",
@@ -505,10 +506,10 @@ index e423af7..32c254c 100644
                      consent=ConsentStatus.OPTED_IN, marketing_last_week=2),
 diff --git a/backend/tests/test_platform.py b/backend/tests/test_platform.py
 new file mode 100644
-index 0000000..dda0ef0
+index 0000000..c3b91d0
 --- /dev/null
 +++ b/backend/tests/test_platform.py
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,42 @@
 +"""Settings of external libraries that the in-memory adapters cannot check."""
 +
 +from typing import get_args
@@ -543,13 +544,14 @@ index 0000000..dda0ef0
 +    with sentry_sdk.isolation_scope() as scope:
 +        scope.set_client(client)
 +        try:
-+            message_text = "-".join(["private", "words"])  # Joined, so the source line does not contain it.
++            message_text = "a customer's message"
 +            raise RuntimeError(len(message_text))
 +        except RuntimeError as exc:
 +            scope.capture_exception(exc)
 +
 +    assert len(reports) == 1
-+    assert "private-words" not in repr(reports)
++    frames = reports[0]["exception"]["values"][0]["stacktrace"]["frames"]
++    assert frames and not any("vars" in frame for frame in frames)
 diff --git a/firebase/emulators.Dockerfile b/firebase/emulators.Dockerfile
 index bd0891d..5ca7960 100644
 --- a/firebase/emulators.Dockerfile

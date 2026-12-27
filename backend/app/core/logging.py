@@ -38,6 +38,12 @@ def _add_severity(_: Any, __: str, event: MutableMapping[str, Any]) -> MutableMa
     return event
 
 
+def _name_logger(_: Any, __: str, event: MutableMapping[str, Any]) -> MutableMapping[str, Any]:
+    if "logger_name" in event:
+        event["logger"] = event.pop("logger_name")
+    return event
+
+
 def configure_logging(level: str) -> None:
     logging.basicConfig(level=level, format="%(message)s")
     # HTTPX logs full URLs at INFO, which can carry query credentials.
@@ -47,6 +53,7 @@ def configure_logging(level: str) -> None:
             structlog.contextvars.merge_contextvars,
             structlog.processors.add_log_level,
             _add_severity,
+            _name_logger,
             structlog.processors.TimeStamper(fmt="iso", utc=True),
             structlog.processors.format_exc_info,
             _redact_processor,
@@ -59,4 +66,5 @@ def configure_logging(level: str) -> None:
 
 
 def get_logger(name: str) -> Any:
-    return structlog.get_logger(logger=name)
+    # `logger` is a parameter of structlog's own functions, so the name travels under another key.
+    return structlog.get_logger(logger_name=name)

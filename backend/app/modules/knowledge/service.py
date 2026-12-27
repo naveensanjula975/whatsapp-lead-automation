@@ -19,7 +19,7 @@ from app.modules.knowledge.fetch import check_url, fetch_page
 from app.modules.knowledge.index import Chunk, Match, VectorIndex
 from app.platform.files import FileStorage, validate_upload
 from app.platform.queue import TaskQueue
-from app.platform.repository import ListPage, TenantEntity, TenantRepository
+from app.platform.repository import ListPage, Rows, TenantEntity, TenantRepository
 from app.platform.store import DocumentStore
 
 CHUNK_CHARS = 1200
@@ -223,7 +223,7 @@ class KnowledgeService:
     def fail(self, business_id: str, document_id: str, reason: str) -> None:
         self.documents.patch(business_id, document_id, {"status": "failed", "error": reason[:300]})
 
-    def search(self, business_id: str, query: str, limit: int = 5) -> list[Match]:
+    def search(self, business_id: str, query: str, limit: int = 5) -> Rows[Match]:
         if not query.strip():
             return []
         result = self._embedder.embed([query[:2000]])

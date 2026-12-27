@@ -1,5 +1,6 @@
 """Durable scheduled follow-ups, stored in Firestore and polled by Celery Beat (ADR-0004)."""
 
+from contextlib import suppress
 from datetime import datetime, timedelta
 from typing import Literal
 
@@ -40,10 +41,9 @@ class FollowupScheduler:
 
     def schedule(self, task: ScheduledTask, key: str) -> ScheduledTask:
         task.id = stable_id("followup", key)
-        try:
+        # The document exists already when the same automation step ran before this retry.
+        with suppress(DocumentExists):
             self._store.create(doc_path(COLLECTION, task.id), plain(task))
-        except DocumentExists:
-            pass  # The same automation step ran before this retry.
         return task
 
     def due(self, limit: int = 200) -> list[ScheduledTask]:

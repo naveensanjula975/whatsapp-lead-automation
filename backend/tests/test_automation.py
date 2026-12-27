@@ -57,7 +57,10 @@ CLOSED = replace(OPEN, last_inbound_at=START - timedelta(hours=25))
         (replace(CLOSED, is_template=True, template=template(status=TemplateStatus.PAUSED)), "template_not_approved"),
         (replace(CLOSED, is_template=True, template=template(), consent=ConsentStatus.UNKNOWN), "consent_required"),
         (replace(OPEN, is_template=True, template=template(category="MARKETING")), "marketing_opt_in_required"),
-        (replace(OPEN, is_template=True, template=template(category="MARKETING"), consent=ConsentStatus.OPTED_IN), None),
+        (
+            replace(OPEN, is_template=True, template=template(category="MARKETING"), consent=ConsentStatus.OPTED_IN),
+            None,
+        ),
         (
             replace(OPEN, is_template=True, template=template(category="MARKETING"),
                     consent=ConsentStatus.OPTED_IN, marketing_last_week=2),

@@ -5,7 +5,8 @@ from dataclasses import dataclass
 from functools import cached_property
 
 import firebase_admin
-from google.cloud import firestore, storage
+import google.cloud.storage as storage
+from google.cloud import firestore
 
 from app.config import Settings
 from app.core.util import Clock, utc_now

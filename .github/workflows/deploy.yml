@@ -31,7 +31,7 @@ jobs:
       IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/leadflow/backend:${{ github.sha }}
       ENV_FILE: deploy/${{ inputs.environment }}.env.yaml
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Runs before anything signs in to Google Cloud.
       - name: Check that this commit may be deployed
@@ -50,11 +50,11 @@ jobs:
           TARGET: ${{ inputs.environment }}
           GH_TOKEN: ${{ github.token }}
 
-      - uses: google-github-actions/auth@v2
+      - uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ vars.WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.DEPLOY_SERVICE_ACCOUNT }}
-      - uses: google-github-actions/setup-gcloud@v2
+      - uses: google-github-actions/setup-gcloud@v3
 
       - name: Build and push the image
         run: |

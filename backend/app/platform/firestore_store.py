@@ -64,8 +64,7 @@ class FirestoreStore:
     def _filtered(self, collection: str, filters: Sequence[Filter]) -> Any:
         query: Any = self.client.collection(collection)
         for condition in filters:
-            op = "array-contains" if condition.op == "array_contains" else condition.op
-            query = query.where(filter=FieldFilter(condition.field, op, condition.value))
+            query = query.where(filter=FieldFilter(condition.field, condition.op, condition.value))
         return query
 
     def query(

@@ -98,7 +98,10 @@ def test_injected_product_ids_and_details_do_not_change_records(world):
     business, ctx = world.business()
     product = world.product(ctx)
     world.model.scripted = [
-        answer(product_ids=[product.id, "made-up"], customer_details={"name": "Hacker", "email": None, "location": None})
+        answer(
+            product_ids=[product.id, "made-up"],
+            customer_details={"name": "Hacker", "email": None, "location": None},
+        )
     ]
     world.receive("Tell me about the linen shirt")
     lead = world.c.crm.leads.list(business.id).items[0]
@@ -258,7 +261,8 @@ def test_import_rejects_unsafe_urls(url):
 
 
 @pytest.mark.parametrize(
-    "address", ["127.0.0.1", "10.0.0.5", "169.254.169.254", "::1", "::ffff:10.0.0.1", "0.0.0.0", "100.64.0.1"]
+    "address",
+    ["127.0.0.1", "10.0.0.5", "169.254.169.254", "::1", "::ffff:10.0.0.1", "0.0.0.0", "100.64.0.1"],  # noqa: S104
 )
 def test_import_rejects_private_addresses(monkeypatch, address):
     monkeypatch.setattr("socket.getaddrinfo", lambda *a, **k: [(0, 0, 0, "", (address, 443))])

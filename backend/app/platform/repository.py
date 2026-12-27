@@ -11,7 +11,6 @@ from app.core.errors import NotFound
 from app.core.util import new_id, utc_now
 from app.platform.store import Data, DocumentMissing, DocumentStore, Filter, doc_path
 
-
 # `TenantRepository.list` hides the builtin inside the class body, so signatures use this alias.
 type Rows[T] = list[T]
 

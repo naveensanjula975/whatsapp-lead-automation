@@ -51,7 +51,7 @@ docker compose run --rm seed python -m scripts.simulate_webhook \
 
 ## Start without Docker
 
-You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.12), Node 22 or later, Java, and Redis.
+You need [uv](https://docs.astral.sh/uv/) (it installs Python), Node 24.12 or later, Java, and Redis. The Firestore rules tests need Java 25.
 
 ```sh
 cp .env.example .env
@@ -75,7 +75,7 @@ Add the data with `cd backend && uv run --env-file ../.env python -m scripts.see
 
 `--env-file` matters: Google's libraries read the emulator addresses from real environment variables, not from `.env`.
 
-The first runs create `backend/uv.lock` and `frontend/package-lock.json`. Commit both, because CI needs them.
+`backend/uv.lock` and `frontend/package-lock.json` pin every version. Commit them whenever dependencies change, because CI needs them.
 
 ## Configuration
 

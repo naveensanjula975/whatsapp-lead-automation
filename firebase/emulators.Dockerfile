@@ -1,5 +1,5 @@
 # Firebase emulators for local development only. They have no access control.
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 RUN apt-get update \
   && apt-get install --yes --no-install-recommends openjdk-17-jre-headless \
   && rm -rf /var/lib/apt/lists/*
